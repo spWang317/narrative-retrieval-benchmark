@@ -1,6 +1,6 @@
 # Korean Flash Fiction Retrieval: Plot Structure Study
 
-This repository contains the code, data, and benchmark for our EMNLP 2026 submission on whether explicit plot structure annotations (Freytag's 5-act and Giseungjeongyeol's 4-part) improve neural retrieval for Korean flash fiction.
+This repository contains the code, data, and benchmark for an anonymous submission studying whether explicit plot structure annotations (Freytag's 5-act and Giseungjeongyeol's 4-part) improve neural retrieval for Korean flash fiction.
 
 ## Pipeline Overview
 
@@ -11,7 +11,7 @@ The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each 
 Tags: **[R]** = released in the public repo, **[W]** = withheld (not in the public repo). See [Data Availability](#data-availability) below for rationale.
 
 ```
-emnlp_paper_final/
+narrative-retrieval-benchmark
 ├── src/                             # 17 numbered pipeline scripts            [R]
 ├── benchmark/
 │   ├── benchmark_main_100.json      # GPT-4o first-pass 100 queries           [R]
@@ -200,7 +200,7 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 
 | Path | Description |
 |---|---|
-| `src/` | All 14 pipeline scripts |
+| `src/` | All 17 pipeline scripts (`00`–`16`) |
 | `benchmark/benchmark_main_100.json` | GPT-4o first-pass 100 queries |
 | `benchmark/benchmark_main_final.json` | Filtered 91 queries used in all experiments |
 | `benchmark/README.md` | Filtering rationale + removed-ID list |
@@ -238,7 +238,7 @@ For full pipeline reproduction with a different corpus, replace `data/raw/data.c
 
 ## License
 
-Released under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [LICENSE](./LICENSE) for full terms.
+The code and numerical artifacts in this repository are released under the MIT License (see [LICENSE](./LICENSE)). This applies only to materials authored by the project — it does not extend to the underlying Korean flash fiction text (excluded under publishers' copyright; see [Data Availability](#data-availability)) nor to upstream model weights and third-party API outputs (Solar, GPT-4o, Claude, multilingual-E5, bge-reranker-v2-m3-ko), which remain subject to their respective licenses.
 
 ## Citation
 
