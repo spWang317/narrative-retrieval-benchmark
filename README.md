@@ -1,4 +1,4 @@
-# Korean Flash Fiction Retrieval: Plot Structure Study
+# Flash Fiction Retrieval: Plot Structure Study
 
 This repository contains the code, data, and benchmark for our EMNLP 2026 submission on whether explicit plot structure annotations (Freytag's 5-act and Giseungjeongyeol's 4-part) improve neural retrieval for Korean flash fiction.
 
