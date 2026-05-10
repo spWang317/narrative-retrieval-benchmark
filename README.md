@@ -237,8 +237,7 @@ External users cannot re-run Stages 1–4 (corpus preparation, tagging, embeddin
 For full pipeline reproduction with a different corpus, replace `data/raw/data.csv` with an equivalent flash fiction collection and re-run from `00_preprocess.py`.
 
 ## License
-
-The code and numerical artifacts in this repository are released under the MIT License (see [LICENSE](./LICENSE)). This applies only to materials authored by the project — it does not extend to the underlying Korean flash fiction text (excluded under publishers' copyright; see [Data Availability](#data-availability)) nor to upstream model weights and third-party API outputs (Solar, GPT-4o, Claude, multilingual-E5, bge-reranker-v2-m3-ko), which remain subject to their respective licenses.
+The code and numerical artifacts in this repository are released under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (see [LICENSE](./LICENSE)). This applies only to materials authored by the project — it does not extend to the underlying Korean flash fiction text (excluded under publishers' copyright; see [Data Availability](#data-availability)) nor to upstream model weights and third-party API outputs (Solar, GPT-4o, Claude, multilingual-E5, bge-reranker-v2-m3-ko), which remain subject to their respective licenses.
 
 ## Citation
 
