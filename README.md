@@ -5,7 +5,7 @@ This repository contains the code, data, and benchmark for our EMNLP 2026 submis
 ## Pipeline Overview
 
 The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below. Expected total runtime on the full corpus: ~14 hours (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking robustness check in Stage 8).
-
+
 ## Folder Structure
 
 Tags: **[R]** = released in the public repo, **[W]** = withheld (not in the public repo). See [Data Availability](#data-availability) below for rationale.
