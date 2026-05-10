@@ -216,7 +216,7 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 
 ### Withheld artifacts
 
-| Path | Reason |
+| Path | Reason |
 |---|---|
 | `data/raw/data.csv` | Full source text of 2,921 flash fiction works; withheld under the source platform's terms of service and author copyright |
 | `data/processed/data_filtered.csv`, `data_tagged.csv`, `data_giseungjeongyeol_tagged.csv`, `data_freytag_tagged.csv`, `data_flat_tagged.csv` | All retain a `text` column containing the full work; withheld for the same reason |
