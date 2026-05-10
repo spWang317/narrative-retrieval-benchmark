@@ -1,17 +1,17 @@
 # Korean Flash Fiction Retrieval: Plot Structure Study
 
-This repository contains the code, data, and benchmark for an anonymous submission studying whether explicit plot structure annotations (Freytag's 5-act and Giseungjeongyeol's 4-part) improve neural retrieval for Korean flash fiction.
+This repository contains the code, data, and benchmark for our EMNLP 2026 submission on whether explicit plot structure annotations (Freytag's 5-act and Giseungjeongyeol's 4-part) improve neural retrieval for Korean flash fiction.
 
 ## Pipeline Overview
 
 The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below. Expected total runtime on the full corpus: ~14 hours (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking robustness check in Stage 8).
-
+
 ## Folder Structure
 
 Tags: **[R]** = released in the public repo, **[W]** = withheld (not in the public repo). See [Data Availability](#data-availability) below for rationale.
 
 ```
-narrative-retrieval-benchmark
+emnlp_paper_final/
 ├── src/                             # 17 numbered pipeline scripts            [R]
 ├── benchmark/
 │   ├── benchmark_main_100.json      # GPT-4o first-pass 100 queries           [R]
@@ -64,7 +64,7 @@ narrative-retrieval-benchmark
 ### Stage 3: Retrieval Index Construction
 
 **`05_build_db_solar.py`** — Build Solar embedding DB (5 conditions A–E)
-- Model: `embedding-passage` (doc), `solar-embedding-1-large-query` (query)
+- Model: `solar-embedding-1-large-passage` (doc), `solar-embedding-1-large-query` (query)
 - 5 conditions: A=full, B=one-line, C=flat, D=Freytag, E=Giseungjeongyeol
 - Conditions C/D/E all prepend the one-line summary as prefix
 - Document truncation: 7,500 characters
@@ -103,7 +103,7 @@ All three systems use pure cosine similarity (or BM25 score) — no hybrid weigh
 - Single-turn JSON evaluation (1–10 integer score + one-sentence reasoning + confidence label)
 - Input: a retrieval results file; output: a judge results file
 - Per run: 91 queries × 5 conditions × top-3 = 1,365 pairs per system
-- Across all three systems: **3,780 calls total; 3,740 valid judgments** after excluding 11–16 transient API errors per system (Solar 1,249 / mE5 1,244 / BM25 1,247)
+- Across all three systems: **4,095 calls total; 4,069 valid judgments** (Solar 1,357 / mE5 1,361 / BM25 1,351). The 26 missing pairs (8 / 4 / 14) reflect queries where the retriever returned fewer than three candidates; zero judge API calls failed.
 
 The judge is run three times — once for each retrieval system — with a distinct `--tag` so the outputs land in separate files:
 
@@ -130,7 +130,7 @@ python src/11_llm_judge.py \
 **`12_human_annotation_3sys.py`** — Human annotation interface (3-system blind)
 - Single annotator, system-blind across Solar / mE5 / BM25
 - 900 judgments (300 per system × 3 systems) + 90 duplicate pairs (30 per system) interleaved
-- Intra-annotator Pearson r = 0.882 (computed on the 90 duplicate pairs)
+- Intra-annotator Pearson r = 0.769 pooled across 90 duplicate pairs (per-system: Solar 0.635, mE5 0.817, BM25 0.746)
 - Used to validate the LLM judge; not a primary evaluation signal
 - Modes: `--prepare` (build annotation tasks), `--annotate` (interactive scoring), `--analyze` (compute intra-annotator and judge–human correlations)
 - Output: `human_annotation_3sys/annotation_tasks.json`, `human_annotation_3sys/annotations.json`
@@ -144,7 +144,7 @@ python src/11_llm_judge.py \
 - Cross-system consistency check for cultural null (E–D) and compression effect (B–A, C–A, C–B)
 - Produces `results/final_summary_<TS>.json` with all per-system numerical results
 
-### Stage 8: Reranking Robustness (Appendix D)
+### Stage 8: Reranking Robustness (Appendix E)
 
 **`14_reranker.py`** — Cross-encoder rerank top-10 → top-3
 - Model: `dragonkue/bge-reranker-v2-m3-ko` (278M-parameter Korean cross-encoder)
@@ -155,13 +155,13 @@ python src/11_llm_judge.py \
 
 **`15_judge_reranked.py`** — Claude judge on reranked top-3
 - Reuses original judge scores when the (query, doc) pair is already judged
-- Fresh API calls only for newly-promoted candidates (~60% of the 3,780 pairs)
+- Fresh API calls only for newly-promoted candidates (~60% of the 4,095 pairs)
 - Output: `results/judge_reranked_{system}_<TS>.json`
 
 **`16_reranker_analysis.py`** — Paired t-tests on reranked judge scores
 - Mirrors `13_final_analysis.py` for the reranked data
 - Six contrasts per system (E–D, E–C, D–C, B–A, C–A, C–B), n=91
-- Output: `results/reranker_analysis_<TS>.json` (numbers backing Appendix D Table 5)
+- Output: `results/reranker_analysis_<TS>.json` (numbers backing Appendix E Table 5)
 
 ## Running the Pipeline
 
@@ -200,17 +200,17 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 
 | Path | Description |
 |---|---|
-| `src/` | All 17 pipeline scripts (`00`–`16`) |
+| `src/` | All 17 pipeline scripts |
 | `benchmark/benchmark_main_100.json` | GPT-4o first-pass 100 queries |
 | `benchmark/benchmark_main_final.json` | Filtered 91 queries used in all experiments |
 | `benchmark/README.md` | Filtering rationale + removed-ID list |
 | `data/public/data_public.csv` | Per-work metadata, tags, and one-line summary for all 2,558 filtered works. **Full text column omitted.** |
 | `data/book_list_summary.csv` | Per-book metadata (title, author, publisher, publication year, ISBN, country) for the 133 source books the corpus was drawn from. Released as a reproducibility aid in lieu of full text. |
-| `results/retrieval_{solar,e5,bm25}_*.json` | Top-10 first-stage retrieval results per (query, condition) pair for all three systems |
-| `results/retrieval_{solar,e5,bm25}_reranked_*.json` | Top-3 reranked results from `dragonkue/bge-reranker-v2-m3-ko` (Appendix D) |
+| `results/retrieval_full_n91_pure_*.json`, `retrieval_e5_n91_*.json`, `retrieval_bm25_n91_*.json` | Top-10 first-stage retrieval results per (query, condition) pair for Solar / mE5 / BM25 respectively |
+| `results/retrieval_{solar,e5,bm25}_reranked_*.json` | Top-3 reranked results from `dragonkue/bge-reranker-v2-m3-ko` (Appendix E) |
 | `results/judge_judge_full_n91{,_e5,_bm25}_*.json` | Claude relevance judgments on first-stage top-3 (4,069 valid scores total) |
-| `results/judge_reranked_{solar,e5,bm25}_*.json` | Claude relevance judgments on reranked top-3 (Appendix D) |
-| `results/reranker_analysis_*.json` | Paired-test output backing Appendix D Table 5 |
+| `results/judge_reranked_{solar,e5,bm25}_*.json` | Claude relevance judgments on reranked top-3 (Appendix E) |
+| `results/reranker_analysis_*.json` | Paired-test output backing Appendix E Table 5 |
 | `results/final_summary_*.json` | Per-system paired t-tests, Cohen's d, bootstrap 95% CIs (Stage 7 output) |
 | `human_annotation_3sys/` | Human annotation tasks + scores (900 unique + 90 duplicate judgments) |
 
@@ -229,15 +229,16 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 External users cannot re-run Stages 1–4 (corpus preparation, tagging, embedding index construction, benchmark generation) because those stages require the raw source text that is not released. However, the following **are** reproducible end-to-end from the released files alone:
 
 - **Stage 7 (`13_final_analysis.py`)** — reads `results/retrieval_*.json` + `results/judge_*.json` and produces the main statistical tables in the paper (Tables 2, 3). No raw text needed.
-- **Appendix C human validation (`12_human_annotation_3sys.py --analyze`)** — reads `human_annotation_3sys/annotations.json` + `results/judge_*.json` and reproduces the per-system intra-annotator correlations, judge–human Pearson/Spearman correlations, and the Appendix C table.
-- **Appendix D rerank robustness analysis (`16_reranker_analysis.py`)** — reads `results/judge_reranked_*.json` + `results/judge_judge_full_n91*.json` and reproduces the Appendix D Table 5 numbers.
+- **Appendix D human validation (`12_human_annotation_3sys.py --analyze`)** — reads `human_annotation_3sys/annotations.json` + `results/judge_*.json` and reproduces the per-system intra-annotator correlations, judge–human Pearson/Spearman correlations, and the Appendix D table.
+- **Appendix E rerank robustness analysis (`16_reranker_analysis.py`)** — reads `results/judge_reranked_*.json` + `results/judge_judge_full_n91*.json` and reproduces the Appendix E Table 5 numbers.
 - **Stage 6 judge re-run (`11_llm_judge.py`)** — if you want to re-judge with a different Claude version, you can do so from the released `results/retrieval_*.json` and `data/public/data_public.csv` (the judge sees only title/author/summary/tags, not full text).
 - **Benchmark re-filtering** — the manual 100→91 filtering in `benchmark/README.md` can be re-derived from `benchmark_main_100.json`.
 
 For full pipeline reproduction with a different corpus, replace `data/raw/data.csv` with an equivalent flash fiction collection and re-run from `00_preprocess.py`.
 
 ## License
-The code and numerical artifacts in this repository are released under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (see [LICENSE](./LICENSE)). This applies only to materials authored by the project — it does not extend to the underlying Korean flash fiction text (excluded under publishers' copyright; see [Data Availability](#data-availability)) nor to upstream model weights and third-party API outputs (Solar, GPT-4o, Claude, multilingual-E5, bge-reranker-v2-m3-ko), which remain subject to their respective licenses.
+
+Released under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [LICENSE](./LICENSE) for full terms.
 
 ## Citation
 
