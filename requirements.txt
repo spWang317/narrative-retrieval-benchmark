@@ -1,0 +1,25 @@
+# Pinned to known-good major versions; exact patches may vary across platforms.
+
+# LLM / API clients
+openai>=1.40
+anthropic>=0.34
+python-dotenv>=1.0
+
+# Embeddings / retrieval
+chromadb>=0.5
+sentence-transformers>=3.0
+torch>=2.1
+rank_bm25>=0.2.2
+
+# Korean NLP
+kss>=5.0
+mecab-python3>=1.0.6    ; sys_platform != "win32"
+pecab>=1.0              # automatic fallback when mecab unavailable
+
+# Data / stats
+pandas>=2.0
+numpy>=1.26
+scipy>=1.11
+
+# Utilities
+tqdm>=4.66

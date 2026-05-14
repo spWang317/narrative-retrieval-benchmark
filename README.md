@@ -11,7 +11,7 @@ The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each 
 Tags: **[R]** = released in the public repo, **[W]** = withheld (not in the public repo). See [Data Availability](#data-availability) below for rationale.
 
 ```
-emnlp_paper_final/
+narrative_retrieval_benchmark/
 ├── src/                             # 17 numbered pipeline scripts            [R]
 ├── benchmark/
 │   ├── benchmark_main_100.json      # GPT-4o first-pass 100 queries           [R]
