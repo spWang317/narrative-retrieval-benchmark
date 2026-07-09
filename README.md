@@ -4,7 +4,7 @@ This repository contains the code, data, and benchmark for our EMNLP 2026 submis
 
 ## Pipeline Overview
 
-The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus one post-submission analysis script (`src/17`) added during the ARR discussion period. Expected total runtime on the full corpus: ~14 hours (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking robustness check in Stage 8).
+The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus one supplementary analysis script (`src/17`). Expected total runtime on the full corpus: ~14 hours (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking robustness check in Stage 8).
 
 ## Folder Structure
 
@@ -163,9 +163,9 @@ python src/11_llm_judge.py \
 - Six contrasts per system (E–D, E–C, D–C, B–A, C–A, C–B), n=91
 - Output: `results/reranker_analysis_<TS>.json` (numbers backing Appendix E Table 5)
 
-### Post-submission: Author-Response Analyses
+### Supplementary Analyses
 
-**`17_rebuttal_analyses.py`** — Analyses supporting the ARR author response
+**`17_supplementary_analyses.py`** — Schema distinctness and equivalence testing
 - (1) D vs. E top-3 overlap per system (behavior-level schema distinctness)
 - (2) TOST equivalence tests on the per-query E–D judge-score contrast (margins d = 0.2/0.25/0.3, plus one-sided non-superiority)
 - Runs end-to-end from the released `results/` files alone — no corpus text, embeddings, or API access required

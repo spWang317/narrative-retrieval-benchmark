@@ -1,5 +1,5 @@
 """
-Post-submission analyses supporting the author response (ARR discussion period).
+Supplementary analyses: schema distinctness and formal equivalence testing.
 
 Both analyses run end-to-end from the released files in results/ — no corpus
 text, embeddings, or API access required.
@@ -7,7 +7,7 @@ text, embeddings, or API access required.
 (1) Schema distinctness (behavior level): D vs. E top-3 overlap per system.
 (2) Equivalence tests (TOST) on the per-query E-D judge-score contrast.
 
-Usage: python src/17_rebuttal_analyses.py
+Usage: python src/17_supplementary_analyses.py
 """
 import glob
 import json
