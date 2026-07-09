@@ -192,7 +192,7 @@ def sig_marker(p):
 
 def print_p3_table(retrieval_per_q):
     print('\n' + '=' * 75)
-    print('P@3 per condition per system (mean over 84 queries)')
+    print('P@3 per condition per system (mean over 91 queries)')
     print('=' * 75)
     print(f"{'Cond':<14} {'Solar':>10} {'mE5':>10} {'BM25':>10}")
     print('-' * 50)

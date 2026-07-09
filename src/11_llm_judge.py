@@ -1,7 +1,7 @@
 """
 Claude relevance judge over the top-3 of every (query, condition) pair.
 
-Per system: 84 queries x 5 conditions x top-3 = 1,260 Claude calls.
+Per system: 91 queries x 5 conditions x top-3 = 1,365 Claude calls.
 Approximate cost: ~$2.50 per system; runtime ~30-45 minutes.
 """
 

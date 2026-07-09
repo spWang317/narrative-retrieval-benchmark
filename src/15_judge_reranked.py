@@ -36,7 +36,6 @@ load_dotenv(override=True)
 
 JUDGE_MODEL = "claude-sonnet-4-5"
 JUDGE_MAX_TOKENS = 300
-JUDGE_SYSTEM = "You are a helpful assistant."
 
 CONDITIONS = ['A', 'B', 'C', 'D', 'E']
 TOP_N = 3

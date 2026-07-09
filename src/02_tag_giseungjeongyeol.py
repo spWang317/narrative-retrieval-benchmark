@@ -116,13 +116,15 @@ def giseungjeongyeol_tag_one(client, row):
 
 
 def load_existing(jsonl_path):
+    """Treat only ok=True entries as done; failures will be retried."""
     done = {}
     if os.path.exists(jsonl_path):
         with open(jsonl_path, 'r', encoding='utf-8') as f:
             for line in f:
                 try:
                     obj = json.loads(line)
-                    done[obj["id"]] = obj
+                    if obj.get("ok"):
+                        done[obj["id"]] = obj
                 except:
                     pass
     return done

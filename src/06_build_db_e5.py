@@ -19,7 +19,7 @@ from sentence_transformers import SentenceTransformer
 CHROMA_PATH = "./chroma_db_e5"
 MODEL_NAME = "intfloat/multilingual-e5-large"
 BATCH_SIZE = 16  # Tuned for typical GPU memory.
-MAX_TEXT_LEN = 2000  # ~1500 Korean chars sits inside the 512-token limit.
+MAX_TEXT_LEN = 2000  # Coarse char cap to bound input; the tokenizer then enforces the 512-token limit (~1,500 Korean chars).
 
 
 def build_text(row, condition):

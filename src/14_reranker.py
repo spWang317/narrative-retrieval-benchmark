@@ -241,7 +241,6 @@ def main():
     parser.add_argument('--system', default='all', choices=['all', 'solar', 'e5', 'bm25'])
     parser.add_argument('--batch_size', type=int, default=64)
     parser.add_argument('--out_dir', default='results/')
-    parser.add_argument('--use_fp16', action='store_true', default=True)
     args = parser.parse_args()
 
     # Select systems
