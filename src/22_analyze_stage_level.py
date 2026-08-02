@@ -67,6 +67,34 @@ def main():
     for c, v in sorted(tag_match_p3(retrieval, meta).items()):
         print(f"  {c:24} {v:.3f}")
 
+    # paired tests on per-query P@3 for the pre-specified contrasts
+    def p3_per_query(cond):
+        out = []
+        for q in retrieval["results"]:
+            exp = q.get("expected") or {}
+            w = exp.get("세계관")
+            narr = set(((exp.get("서사형") or {}).get("include_any")) or [])
+            emo = set(((exp.get("정서") or {}).get("include_any")) or [])
+            hits = 0
+            for doc_id in q["condition_results"][cond]["top10_ids"][:3]:
+                if doc_id not in meta.index:
+                    continue
+                m = meta.loc[doc_id]
+                ok_w = (w is None) or (str(m["worldview"]) == w)
+                ok_n = (not narr) or bool(narr & set(str(m["narrative_type"]).split(",")))
+                ok_e = (not emo) or bool(emo & set(str(m["emotion"]).split(",")))
+                hits += ok_w and ok_n and ok_e
+            out.append(hits / 3)
+        return np.array(out)
+
+    print("\n=== paired tests on per-query P@3 (pre-specified contrasts)")
+    for a, b in CONTRASTS:
+        da, db = p3_per_query(a), p3_per_query(b)
+        t, p = stats.ttest_rel(da, db)
+        diff = da - db
+        print(f"  {a} - {b:20} Δ={diff.mean():+.3f}  "
+              f"d={diff.mean() / diff.std(ddof=1):+.3f}  p={p:.4f}")
+
     print("\n=== pre-registered contrasts (judge score, paired, Holm m=6)")
     rows = []
     for a, b in CONTRASTS:
