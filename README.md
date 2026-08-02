@@ -4,7 +4,7 @@ This repository contains the code, data, and benchmark for our ARR submission on
 
 ## Pipeline Overview
 
-The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus one supplementary analysis script (`src/17`), seven stage-level / open-judge scripts (`src/18`–`src/24`, Stage 9), and five summarizer-replication scripts (`src/25`–`src/29`, Stage 10). Expected total runtime on the full corpus: ~14 hours (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking robustness check in Stage 8).
+The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus two supplementary analysis scripts (`src/17`, `src/30`), seven stage-level / open-judge scripts (`src/18`–`src/24`, Stage 9), and five summarizer-replication scripts (`src/25`–`src/29`, Stage 10). Expected total runtime on the full corpus: ~14 hours for Stages 1–8 (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking check), plus ~1 hour of GPU time for Stage 9 (stage-level embedding + open-judge) and ~8 GPU-hours for Stage 10 (full-corpus re-summarization).
 
 ## Folder Structure
 
@@ -12,10 +12,11 @@ Tags: **[R]** = released in the public repo, **[W]** = withheld (not in the publ
 
 ```
 narrative_retrieval_benchmark/
-├── src/                             # 30 numbered pipeline scripts (00–29)    [R]
+├── src/                             # 31 numbered pipeline scripts (00–30)    [R]
 ├── benchmark/
 │   ├── benchmark_main_100.json      # GPT-4o first-pass 100 queries           [R]
 │   ├── benchmark_main_final.json    # filtered 91 queries used in experiments [R]
+│   ├── benchmark_robust_30.json     # paraphrase variants for robustness spot-checks [R]
 │   └── README.md                    # query filtering rationale + removed IDs [R]
 ├── data/
 │   ├── raw/data.csv                 # 2,921 raw flash fiction works           [W] (full text, copyright)
@@ -170,6 +171,11 @@ python src/11_llm_judge.py \
 - (2) TOST equivalence tests on the per-query E–D judge-score contrast (margins d = 0.2/0.25/0.3, plus one-sided non-superiority)
 - Runs end-to-end from the released `results/` files alone — no corpus text, embeddings, or API access required
 
+**`30_representation_distinctness.py`** — Representation-level schema distinctness (Appendix H)
+- Same-work C/D/E cosine comparisons read directly from the Chroma indexes, and the lexical (character n-gram TF-IDF) replication with the D/E string-identity count
+- Requires withheld artifacts (embedding indexes, tagged CSVs); released for auditability
+- `--figure` renders the Appendix H figure (the per-query overlap panel uses released files only)
+
 ### Stage 9: Stage-Level Scoring and Open-Judge Replication
 
 Stage-level scoring embeds each plot stage separately and scores documents by stage-level MaxSim (max-over-parts); the open-judge replication re-runs the LLM judge with an open-weight model on the human-validated subsample.
@@ -252,7 +258,7 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 
 | Path | Description |
 |---|---|
-| `src/` | All 25 pipeline scripts |
+| `src/` | All 31 pipeline scripts |
 | `benchmark/benchmark_main_100.json` | GPT-4o first-pass 100 queries |
 | `benchmark/benchmark_main_final.json` | Filtered 91 queries used in all experiments |
 | `benchmark/README.md` | Filtering rationale + removed-ID list |
@@ -261,7 +267,7 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 | `results/retrieval_full_n91_pure_*.json`, `retrieval_e5_n91_*.json`, `retrieval_bm25_n91_*.json` | Top-10 first-stage retrieval results per (query, condition) pair for Solar / mE5 / BM25 respectively |
 | `results/retrieval_{solar,e5,bm25}_reranked_*.json` | Top-3 reranked results from `dragonkue/bge-reranker-v2-m3-ko` (Appendix G) |
 | `results/judge_judge_full_n91{,_e5,_bm25}_*.json` | Claude relevance judgments on first-stage top-3 (4,069 valid scores total) |
-| `results/judge_reranked_{solar,e5,bm25}_*.json` | Claude relevance judgments on reranked top-3 (Appendix E) |
+| `results/judge_reranked_{solar,e5,bm25}_*.json` | Claude relevance judgments on reranked top-3 (Appendix G) |
 | `results/reranker_analysis_*.json` | Paired-test output backing Appendix G Table 7 |
 | `results/final_summary_*.json` | Per-system paired t-tests, Cohen's d, bootstrap 95% CIs (Stage 7 output) |
 | `human_annotation_3sys/` | Human annotation tasks + scores (900 unique + 90 duplicate judgments) |

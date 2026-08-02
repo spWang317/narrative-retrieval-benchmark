@@ -37,7 +37,7 @@ One query lacked the `worldview` field (`일상` / `환상`) after GPT-4o genera
 | Dimension | Count |
 |---|---|
 | **Specificity** | high=56, medium=29, low=6 |
-| **Category** | emotion=37, narrative=26, composite=24, atypical=4 |
+| **Category** | emotion=37, narrative=26, compound=24, atypical=4 |
 | **Worldview** | 일상=78, 환상=13 |
 
 ## Notes on Category Imbalance

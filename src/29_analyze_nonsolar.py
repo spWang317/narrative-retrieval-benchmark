@@ -84,16 +84,16 @@ def main():
     if not (PROC / "qwen_summaries.jsonl").exists():
         print("\n(withheld qwen_summaries.jsonl not present; skipping length statistics)")
         return
-    exa = defaultdict(dict)
+    qwen_data = defaultdict(dict)
     for line in (PROC / "qwen_summaries.jsonl").read_text(encoding="utf-8").splitlines():
         o = json.loads(line)
         if o.get("ok"):
-            exa[o["cond"]][o["doc_id"]] = sum(len(v) for v in o["data"].values())
+            qwen_data[o["cond"]][o["doc_id"]] = sum(len(v) for v in o["data"].values())
     meta = json.loads((PROC / "nonsolar_meta.json").read_text(encoding="utf-8"))
     sol = {"D": {k: sum(len(v) for v in m["solar_D"].values()) for k, m in meta.items()},
            "E": {k: sum(len(v) for v in m["solar_E"].values()) for k, m in meta.items()}}
     print("\n=== total stage-text length (chars, mean) ===")
-    for src, dat in (("qwen", exa), ("solar", sol)):
+    for src, dat in (("qwen", qwen_data), ("solar", sol)):
         for c in ("D", "E"):
             v = list(dat[c].values())
             if v:

@@ -33,16 +33,16 @@ def build_field(one_line, stages):
 def main():
     from sentence_transformers import SentenceTransformer
     meta = json.loads((PROC / "nonsolar_meta.json").read_text(encoding="utf-8"))
-    exa = {}
+    qwen_data = {}
     for line in (PROC / "qwen_summaries.jsonl").read_text(encoding="utf-8").splitlines():
         o = json.loads(line)
         if o.get("ok"):
-            exa[(o["doc_id"], o["cond"])] = o["data"]
+            qwen_data[(o["doc_id"], o["cond"])] = o["data"]
 
     docs, fields = [], {"D_solar": [], "E_solar": [], "D_qwen": [], "E_qwen": []}
     n_miss = 0
     for doc_id, m in sorted(meta.items()):
-        dE, dD = exa.get((doc_id, "E")), exa.get((doc_id, "D"))
+        dE, dD = qwen_data.get((doc_id, "E")), qwen_data.get((doc_id, "D"))
         if dE is None or dD is None:
             n_miss += 1
             continue

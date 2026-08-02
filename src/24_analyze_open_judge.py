@@ -64,6 +64,36 @@ def main():
     print(f"pooled open-human Pearson r = {r_all:.3f}")
     print("(paper Table 6 claude-human r = 0.644/0.624/0.606)")
 
+    # E-D contrast on the validated subsample, per rater x system (nine paired tests)
+    per_q = defaultdict(lambda: defaultdict(list))  # rater -> (system, qid, cond) -> scores
+    for a in human:
+        if a.get("is_duplicate"):
+            continue
+        t = tasks.get(a["task_id"])
+        if not t or t["condition"] not in ("D", "E"):
+            continue
+        key = (t["system"], t["query_id"], t["condition"])
+        per_q["human"][key].append(a["score"])
+        c = claude.get((t["system"], t["query_id"], t["doc_id"]))
+        if c is not None:
+            per_q["claude"][key].append(c)
+        o = open_scores.get(f'{t["query_id"]}|{t["doc_id"]}')
+        if o is not None:
+            per_q["qwen"][key].append(o)
+    print("\nE-D paired tests on the validated subsample (rater x system):")
+    for rater in ("human", "claude", "qwen"):
+        by_sys = defaultdict(dict)
+        for (sysname, qid, cond), v in per_q[rater].items():
+            by_sys[sysname].setdefault(qid, {})[cond] = float(np.mean(v))
+        for sysname in sorted(by_sys):
+            pairs = [(d["E"], d["D"]) for d in by_sys[sysname].values()
+                     if "E" in d and "D" in d]
+            e, d = zip(*pairs)
+            t_stat, p = stats.ttest_rel(e, d)
+            diff = np.array(e) - np.array(d)
+            print(f"  {rater:6} {sysname:6} n={len(pairs):3}  "
+                  f"d={diff.mean() / diff.std(ddof=1):+.3f}  p={p:.4f}")
+
 
 if __name__ == "__main__":
     main()
