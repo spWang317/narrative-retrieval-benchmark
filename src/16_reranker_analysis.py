@@ -2,7 +2,7 @@
 16_reranker_analysis.py — Paired t-tests on reranked judge scores per system.
 
 Mirrors 13_final_analysis.py exactly, but for reranked judge data.
-Produces the numerical values for Appendix D Table in the paper.
+Produces the numerical values for the Appendix G table (Table 7) in the paper.
 
 Output:
   - stdout: per-system paired tests (original vs reranked)
@@ -247,12 +247,12 @@ def build_summary_dict(per_q_orig_all, per_q_rer_all):
 
 
 def print_appendix_d_table(per_q_rer_all):
-    """Compact table for Appendix D Table - ready to paste into LaTeX."""
+    """Compact table for the Appendix G table (Table 7) - ready to paste into LaTeX."""
     print('\n' + '=' * 75)
     print('APPENDIX D TABLE (paste-ready: reranked contrasts per system)')
     print('=' * 75)
 
-    # Key contrasts for Appendix D (focus on null + compression)
+    # Key contrasts for Appendix G (focus on null + compression)
     key_contrasts = [
         ('E', 'D', 'E-D (cultural)'),
         ('E', 'C', 'E-C (structure)'),
@@ -338,7 +338,7 @@ def main():
             per_q_rer_all.get(sys_name),
         )
 
-    # Compact Appendix D table
+    # Compact Appendix G table
     print_appendix_d_table(per_q_rer_all)
 
     # Save JSON summary

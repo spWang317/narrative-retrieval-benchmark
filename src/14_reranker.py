@@ -1,5 +1,5 @@
 """
-14_reranker.py — Cross-encoder reranker for robustness check (Appendix D).
+14_reranker.py — Cross-encoder reranker for robustness check (Appendix G).
 
 For each (system, condition, query) tuple, take the top-10 retrieved documents
 from the first-stage retriever and rerank them with dragonkue/bge-reranker-v2-m3-ko,

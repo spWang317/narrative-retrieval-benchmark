@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Judge top-3 of the stage-level conditions with claude-sonnet-4-5, using the
-exact Appendix C prompt and the same within-system reuse rule as the reranking
+exact Appendix E prompt and the same within-system reuse rule as the reranking
 pass: (query_id, doc_id) pairs already judged in the released mE5 judge file
 are reused, not re-called.
 

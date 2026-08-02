@@ -11,7 +11,7 @@ files, then reports:
     the compression effect (B-A, C-A, C-B)
   - A JSON summary under results/final_summary_<TS>.json
 
-This script reproduces the numbers reported in Table 2
+This script reproduces the numbers reported in Tables 1 and 2
 (`tab:paired-judge`) of the paper.
 
 Usage:

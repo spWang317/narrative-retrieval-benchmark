@@ -55,7 +55,7 @@ ORIGINAL_JUDGE_PATTERNS = {
 
 
 # ============================================================
-# Judge prompt (match Appendix B of paper)
+# Judge prompt (match Appendix E of paper)
 # ============================================================
 
 JUDGE_PROMPT_TEMPLATE = """다음은 한국 초단편 소설 검색 시스템의 결과입니다.

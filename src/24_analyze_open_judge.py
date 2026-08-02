@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Open-judge replication analysis: correlations of the open-weight judge
 (Qwen2.5-14B-Instruct) with (a) human scores on the 900-pair validated
-subsample and (b) the Claude judge, per system — mirroring Table 4.
+subsample and (b) the Claude judge, per system — mirroring Table 6.
 """
 import json
 from collections import defaultdict
@@ -62,7 +62,7 @@ def main():
         print(f"{sysname:6} {len(d['open']):>4} {r:>13.3f} {rho:>7.3f} {rc:>14.3f}")
     r_all, _ = stats.pearsonr(allo, allh)
     print(f"pooled open-human Pearson r = {r_all:.3f}")
-    print("(paper Table 4 claude-human r = 0.644/0.624/0.606)")
+    print("(paper Table 6 claude-human r = 0.644/0.624/0.606)")
 
 
 if __name__ == "__main__":

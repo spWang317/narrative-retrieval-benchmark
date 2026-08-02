@@ -144,7 +144,7 @@ python src/11_llm_judge.py \
 - Cross-system consistency check for cultural null (E–D) and compression effect (B–A, C–A, C–B)
 - Produces `results/final_summary_<TS>.json` with all per-system numerical results
 
-### Stage 8: Reranking Robustness (Appendix E)
+### Stage 8: Reranking Robustness (Appendix G)
 
 **`14_reranker.py`** — Cross-encoder rerank top-10 → top-3
 - Model: `dragonkue/bge-reranker-v2-m3-ko` (278M-parameter Korean cross-encoder)
@@ -161,7 +161,7 @@ python src/11_llm_judge.py \
 **`16_reranker_analysis.py`** — Paired t-tests on reranked judge scores
 - Mirrors `13_final_analysis.py` for the reranked data
 - Six contrasts per system (E–D, E–C, D–C, B–A, C–A, C–B), n=91
-- Output: `results/reranker_analysis_<TS>.json` (numbers backing Appendix E Table 5)
+- Output: `results/reranker_analysis_<TS>.json` (numbers backing Appendix G Table 7)
 
 ### Supplementary Analyses
 
@@ -185,7 +185,7 @@ Stage-level scoring embeds each plot stage separately and scores documents by st
 - Output: `results/retrieval_stagelevel_me5_<TS>.json` (same schema family as the other retrieval files)
 
 **`21_judge_stage_level.py`** — Claude judgments on top-3 of the contrast conditions
-- Same Appendix C prompt and within-system reuse rule as the reranking pass
+- Same Appendix E prompt and within-system reuse rule as the reranking pass
 - Output: `results/judge_stagelevel_me5_<TS>.json`
 
 **`22_analyze_stage_level.py`** — Pre-specified analysis: 6-contrast Holm family (primary: vector-count-matched `E_stage` − `D_merged4`), TOST equivalence, tag-match P@3
@@ -242,10 +242,10 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 | `data/public/data_public.csv` | Per-work metadata, tags, and one-line summary for all 2,558 filtered works. **Full text column omitted.** |
 | `data/book_list_summary.csv` | Per-book metadata (title, author, publisher, publication year, ISBN, country) for the 133 source books the corpus was drawn from. Released as a reproducibility aid in lieu of full text. |
 | `results/retrieval_full_n91_pure_*.json`, `retrieval_e5_n91_*.json`, `retrieval_bm25_n91_*.json` | Top-10 first-stage retrieval results per (query, condition) pair for Solar / mE5 / BM25 respectively |
-| `results/retrieval_{solar,e5,bm25}_reranked_*.json` | Top-3 reranked results from `dragonkue/bge-reranker-v2-m3-ko` (Appendix E) |
+| `results/retrieval_{solar,e5,bm25}_reranked_*.json` | Top-3 reranked results from `dragonkue/bge-reranker-v2-m3-ko` (Appendix G) |
 | `results/judge_judge_full_n91{,_e5,_bm25}_*.json` | Claude relevance judgments on first-stage top-3 (4,069 valid scores total) |
 | `results/judge_reranked_{solar,e5,bm25}_*.json` | Claude relevance judgments on reranked top-3 (Appendix E) |
-| `results/reranker_analysis_*.json` | Paired-test output backing Appendix E Table 5 |
+| `results/reranker_analysis_*.json` | Paired-test output backing Appendix G Table 7 |
 | `results/final_summary_*.json` | Per-system paired t-tests, Cohen's d, bootstrap 95% CIs (Stage 7 output) |
 | `human_annotation_3sys/` | Human annotation tasks + scores (900 unique + 90 duplicate judgments) |
 | `results/retrieval_stagelevel_me5_*.json` | Top-10 stage-level retrieval results (MaxP and MeanP) for all Stage 9 conditions |
@@ -268,9 +268,9 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 
 External users cannot re-run Stages 1–4 (corpus preparation, tagging, embedding index construction, benchmark generation) because those stages require the raw source text that is not released. However, the following **are** reproducible end-to-end from the released files alone:
 
-- **Stage 7 (`13_final_analysis.py`)** — reads `results/retrieval_*.json` + `results/judge_*.json` and produces the main statistical tables in the paper (Tables 2, 3). No raw text needed.
-- **Appendix D human validation (`12_human_annotation_3sys.py --analyze`)** — reads `human_annotation_3sys/annotations.json` + `results/judge_*.json` and reproduces the per-system intra-annotator correlations, judge–human Pearson/Spearman correlations, and the Appendix D table.
-- **Appendix E rerank robustness analysis (`16_reranker_analysis.py`)** — reads `results/judge_reranked_*.json` + `results/judge_judge_full_n91*.json` and reproduces the Appendix E Table 5 numbers.
+- **Stage 7 (`13_final_analysis.py`)** — reads `results/retrieval_*.json` + `results/judge_*.json` and produces the main statistical tables in the paper (Tables 1, 2). No raw text needed.
+- **Appendix F human validation (`12_human_annotation_3sys.py --analyze`)** — reads `human_annotation_3sys/annotations.json` + `results/judge_*.json` and reproduces the per-system intra-annotator correlations, judge–human Pearson/Spearman correlations, and the Appendix F table (Table 6).
+- **Appendix G rerank robustness analysis (`16_reranker_analysis.py`)** — reads `results/judge_reranked_*.json` + `results/judge_judge_full_n91*.json` and reproduces the Appendix G Table 7 numbers.
 - **Stage 6 judge re-run (`11_llm_judge.py`)** — if you want to re-judge with a different Claude version, you can do so from the released `results/retrieval_*.json` and `data/public/data_public.csv` (the judge sees only title/author/summary/tags, not full text).
 - **Stage 9 analysis (`22_analyze_stage_level.py`)** — reads `results/retrieval_stagelevel_me5_*.json` + `results/judge_stagelevel_me5_*.json` + `data/public/data_public.csv` and reproduces the stage-level contrast table. No raw text needed.
 - **Open-judge replication (`23_open_judge_qwen.py` + `24_analyze_open_judge.py`)** — runs entirely from the released `human_annotation_3sys/` and `results/` files with an open-weight model; external users can reproduce the judge-validity check without any API key.

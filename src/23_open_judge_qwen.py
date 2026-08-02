@@ -3,7 +3,7 @@
 
 Re-judges every unique (query, document) pair from the human annotation tasks
 with Qwen2.5-14B-Instruct (open weights, greedy decoding), using the exact
-Appendix C prompt.
+Appendix E prompt.
 
 GPU required (fp16 ~28GB, ~30-60 min on one A6000):
     python src/23_open_judge_qwen.py
