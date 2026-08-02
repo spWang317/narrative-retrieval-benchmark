@@ -1,0 +1,107 @@
+# -*- coding: utf-8 -*-
+"""Analysis for the stage-level scoring experiment: paired t + Wilcoxon + Holm
+over the pre-specified 6-contrast family, TOST equivalence (|d| < 0.3) for the
+vector-count-matched schema contrast, and tag-match P@3 for all conditions.
+"""
+import json
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+ROOT = Path(__file__).resolve().parents[1]
+PUB = ROOT / "data" / "public" / "data_public.csv"
+
+CONTRASTS = [  # pre-specified Holm family (m=6)
+    ("E_stage@max", "D_merged4@max"),   # 1. vector-count-matched cultural contrast (primary)
+    ("E_stage@max", "D_stage@max"),     # 2. uncontrolled cultural contrast (secondary)
+    ("D_stage@max", "D_noprefix@max"),  # 3. segmentation gain, Freytag
+    ("E_stage@max", "E_noprefix@max"),  # 4. segmentation gain, giseungjeongyeol
+    ("D_stage@max", "C_chunk5@max"),    # 5. structure vs. capacity-matched chunks
+    ("E_stage@max", "C_chunk4@max"),    # 6. structure vs. capacity-matched chunks
+]
+
+
+def per_query_means(judge_file):
+    scores = defaultdict(lambda: defaultdict(list))
+    for j in json.loads(judge_file.read_text())["judgments"]:
+        if j.get("ok"):
+            scores[j["condition"]][j["query_id"]].append(j["score"])
+    return {c: {q: float(np.mean(v)) for q, v in qs.items()} for c, qs in scores.items()}
+
+
+def tag_match_p3(retrieval, meta):
+    """Paper's tag-match P@3: worldview exact + >=1 shared narrative + >=1 shared emotion."""
+    out = defaultdict(list)
+    for q in retrieval["results"]:
+        exp = q.get("expected") or {}
+        w, narr, emo = exp.get("세계관"), exp.get("서사형") or {}, exp.get("정서") or {}
+        narr_any = set((narr or {}).get("include_any") or [])
+        emo_any = set((emo or {}).get("include_any") or [])
+        for cond, res in q["condition_results"].items():
+            hits = 0
+            for doc_id in res["top10_ids"][:3]:
+                if doc_id not in meta.index:
+                    continue
+                m = meta.loc[doc_id]
+                ok_w = (w is None) or (str(m["worldview"]) == w)
+                doc_n = set(str(m["narrative_type"]).split(","))
+                doc_e = set(str(m["emotion"]).split(","))
+                ok_n = (not narr_any) or bool(narr_any & doc_n)
+                ok_e = (not emo_any) or bool(emo_any & doc_e)
+                hits += ok_w and ok_n and ok_e
+            out[cond].append(hits / 3)
+    return {c: float(np.mean(v)) for c, v in out.items()}
+
+
+def main():
+    means = per_query_means(sorted((ROOT / "results").glob("judge_stagelevel_me5_*.json"))[-1])
+    retrieval = json.loads(sorted((ROOT / "results").glob("retrieval_stagelevel_me5_*.json"))[-1].read_text())
+    raw = pd.read_csv(PUB)
+    raw["doc_id"] = raw["isbn"].astype(str) + "_" + raw["order"].astype(str)
+    meta = raw.set_index("doc_id")
+
+    print("=== tag-match P@3 (all conditions in retrieval file)")
+    for c, v in sorted(tag_match_p3(retrieval, meta).items()):
+        print(f"  {c:24} {v:.3f}")
+
+    print("\n=== pre-registered contrasts (judge score, paired, Holm m=6)")
+    rows = []
+    for a, b in CONTRASTS:
+        qs = sorted(set(means[a]) & set(means[b]))
+        diff = np.array([means[a][q] - means[b][q] for q in qs])
+        t, p_t = stats.ttest_rel([means[a][q] for q in qs], [means[b][q] for q in qs])
+        try:
+            _, p_w = stats.wilcoxon(diff)
+        except ValueError:
+            p_w = 1.0
+        d = diff.mean() / diff.std(ddof=1)
+        rows.append([f"{a} - {b}", len(qs), diff.mean(), d, p_t, p_w])
+    # Holm on t-test p-values (family m=6)
+    order = np.argsort([r[4] for r in rows])
+    m = len(rows)
+    holm = {}
+    running_max = 0.0
+    for rank, i in enumerate(order):
+        adj = min(1.0, (m - rank) * rows[i][4])
+        running_max = max(running_max, adj)
+        holm[i] = running_max
+    for i, r in enumerate(rows):
+        print(f"  {r[0]:44} n={r[1]}  Δ={r[2]:+.3f}  d={r[3]:+.3f}  "
+              f"p_t={r[4]:.4f}  p_holm={holm[i]:.4f}  p_wilcoxon={r[5]:.4f}")
+
+    # TOST for the schema contrast
+    a, b = CONTRASTS[0]
+    qs = sorted(set(means[a]) & set(means[b]))
+    diff = np.array([means[a][q] - means[b][q] for q in qs])
+    n, mean, sd = len(diff), diff.mean(), diff.std(ddof=1)
+    se, delta = sd / np.sqrt(n), 0.3 * sd
+    p_tost = max(stats.t.sf((mean + delta) / se, n - 1),
+                 stats.t.cdf((mean - delta) / se, n - 1))
+    print(f"\n=== TOST |d|<0.3 for {a} - {b}: d={mean/sd:+.3f}, p={p_tost:.4f}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,10 +1,10 @@
 # Flash Fiction Retrieval: Plot Structure Study
 
-This repository contains the code, data, and benchmark for our EMNLP 2026 submission on whether explicit plot structure annotations (Freytag's 5-act and Giseungjeongyeol's 4-part) improve neural retrieval for Korean flash fiction.
+This repository contains the code, data, and benchmark for our ARR submission on whether explicit plot structure annotations (Freytag's 5-act and Giseungjeongyeol's 4-part) improve neural retrieval for Korean flash fiction.
 
 ## Pipeline Overview
 
-The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus one supplementary analysis script (`src/17`). Expected total runtime on the full corpus: ~14 hours (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking robustness check in Stage 8).
+The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus one supplementary analysis script (`src/17`) and seven stage-level / open-judge scripts (`src/18`–`src/24`, Stage 9). Expected total runtime on the full corpus: ~14 hours (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking robustness check in Stage 8).
 
 ## Folder Structure
 
@@ -12,7 +12,7 @@ Tags: **[R]** = released in the public repo, **[W]** = withheld (not in the publ
 
 ```
 narrative_retrieval_benchmark/
-├── src/                             # 17 numbered pipeline scripts            [R]
+├── src/                             # 25 numbered pipeline scripts (00–24)    [R]
 ├── benchmark/
 │   ├── benchmark_main_100.json      # GPT-4o first-pass 100 queries           [R]
 │   ├── benchmark_main_final.json    # filtered 91 queries used in experiments [R]
@@ -170,6 +170,34 @@ python src/11_llm_judge.py \
 - (2) TOST equivalence tests on the per-query E–D judge-score contrast (margins d = 0.2/0.25/0.3, plus one-sided non-superiority)
 - Runs end-to-end from the released `results/` files alone — no corpus text, embeddings, or API access required
 
+### Stage 9: Stage-Level Scoring and Open-Judge Replication
+
+Stage-level scoring embeds each plot stage separately and scores documents by stage-level MaxSim (max-over-parts); the open-judge replication re-runs the LLM judge with an open-weight model on the human-validated subsample.
+
+**`18_prepare_stage_segments.py`** — Build the per-condition segment file
+- Conditions: `D_stage` (5 vectors) / `E_stage` (4) / `D_merged4` (4; adjacent falling stages merged, vector-count-matched to E) / label-removed and label-shuffled variants / `C_chunk_k` (k=2..6; sentence-boundary equal splits of the flat summary, capacity-matched controls) / no-prefix concatenated baselines / single-stage ablations
+- Requires the withheld tagged CSVs (reads only summary/stage columns; the full-text column is excluded at load time)
+- Output: `data/processed/stage_segments.json` (withheld — contains stage-summary text)
+
+**`19_embed_stages_e5.py`** — Embed all segments + queries with `multilingual-e5-large` (GPU recommended)
+
+**`20_retrieve_stage_level.py`** — MaxP (primary) and MeanP (secondary) aggregation over per-stage embeddings
+- Output: `results/retrieval_stagelevel_me5_<TS>.json` (same schema family as the other retrieval files)
+
+**`21_judge_stage_level.py`** — Claude judgments on top-3 of the contrast conditions
+- Same Appendix C prompt and within-system reuse rule as the reranking pass
+- Output: `results/judge_stagelevel_me5_<TS>.json`
+
+**`22_analyze_stage_level.py`** — Pre-specified analysis: 6-contrast Holm family (primary: vector-count-matched `E_stage` − `D_merged4`), TOST equivalence, tag-match P@3
+- Runs end-to-end from the released `results/` files + `data/public/data_public.csv` alone
+
+**`23_open_judge_qwen.py`** — Open-weight judge replication (`Qwen2.5-14B-Instruct`, greedy decoding, identical prompt) on every unique pair of the human annotation tasks
+- Runs from the released `human_annotation_3sys/annotation_tasks.json` alone; GPU required (fp16 ~28 GB)
+- Output: `results/open_judge_qwen_<TS>.json`
+
+**`24_analyze_open_judge.py`** — Correlations of the open judge with human scores and with the Claude judge, per system
+- Runs end-to-end from released files alone
+
 ## Running the Pipeline
 
 ```bash
@@ -207,7 +235,7 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 
 | Path | Description |
 |---|---|
-| `src/` | All 17 pipeline scripts |
+| `src/` | All 25 pipeline scripts |
 | `benchmark/benchmark_main_100.json` | GPT-4o first-pass 100 queries |
 | `benchmark/benchmark_main_final.json` | Filtered 91 queries used in all experiments |
 | `benchmark/README.md` | Filtering rationale + removed-ID list |
@@ -220,6 +248,9 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 | `results/reranker_analysis_*.json` | Paired-test output backing Appendix E Table 5 |
 | `results/final_summary_*.json` | Per-system paired t-tests, Cohen's d, bootstrap 95% CIs (Stage 7 output) |
 | `human_annotation_3sys/` | Human annotation tasks + scores (900 unique + 90 duplicate judgments) |
+| `results/retrieval_stagelevel_me5_*.json` | Top-10 stage-level retrieval results (MaxP and MeanP) for all Stage 9 conditions |
+| `results/judge_stagelevel_me5_*.json` | Claude relevance judgments on stage-level top-3 (with reuse flags) |
+| `results/open_judge_qwen_*.json` | Qwen2.5-14B-Instruct judgments on the human-validated subsample |
 
 ### Withheld artifacts
 
@@ -228,6 +259,8 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 | `data/raw/data.csv` | Full source text of 2,921 flash fiction works; withheld under the source platform's terms of service and author copyright |
 | `data/processed/data_filtered.csv`, `data_tagged.csv`, `data_giseungjeongyeol_tagged.csv`, `data_freytag_tagged.csv`, `data_flat_tagged.csv` | All retain a `text` column containing the full work; withheld for the same reason |
 | `chroma_db_solar/`, `chroma_db_e5/` | Embedding indexes; omitted because they are (a) large, and (b) fully regenerable from the released data via `05_build_db_solar.py` / `06_build_db_e5.py` — given access to the raw text |
+| `data/processed/stage_segments.json` | Per-condition stage segments; contains stage-summary text, withheld with the processed CSVs |
+| `me5_stage_embeddings.npz`, `me5_stage_queries.npz` | Stage-level embeddings; large and regenerable via `19_embed_stages_e5.py` |
 | `.env` | API keys |
 | `_archive/`, `*.bak` | Local intermediate/legacy files |
 
@@ -239,6 +272,8 @@ External users cannot re-run Stages 1–4 (corpus preparation, tagging, embeddin
 - **Appendix D human validation (`12_human_annotation_3sys.py --analyze`)** — reads `human_annotation_3sys/annotations.json` + `results/judge_*.json` and reproduces the per-system intra-annotator correlations, judge–human Pearson/Spearman correlations, and the Appendix D table.
 - **Appendix E rerank robustness analysis (`16_reranker_analysis.py`)** — reads `results/judge_reranked_*.json` + `results/judge_judge_full_n91*.json` and reproduces the Appendix E Table 5 numbers.
 - **Stage 6 judge re-run (`11_llm_judge.py`)** — if you want to re-judge with a different Claude version, you can do so from the released `results/retrieval_*.json` and `data/public/data_public.csv` (the judge sees only title/author/summary/tags, not full text).
+- **Stage 9 analysis (`22_analyze_stage_level.py`)** — reads `results/retrieval_stagelevel_me5_*.json` + `results/judge_stagelevel_me5_*.json` + `data/public/data_public.csv` and reproduces the stage-level contrast table. No raw text needed.
+- **Open-judge replication (`23_open_judge_qwen.py` + `24_analyze_open_judge.py`)** — runs entirely from the released `human_annotation_3sys/` and `results/` files with an open-weight model; external users can reproduce the judge-validity check without any API key.
 - **Benchmark re-filtering** — the manual 100→91 filtering in `benchmark/README.md` can be re-derived from `benchmark_main_100.json`.
 
 For full pipeline reproduction with a different corpus, replace `data/raw/data.csv` with an equivalent flash fiction collection and re-run from `00_preprocess.py`.
