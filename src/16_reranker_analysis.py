@@ -249,7 +249,7 @@ def build_summary_dict(per_q_orig_all, per_q_rer_all):
 def print_appendix_d_table(per_q_rer_all):
     """Compact table for the Appendix G table (Table 7) - ready to paste into LaTeX."""
     print('\n' + '=' * 75)
-    print('APPENDIX D TABLE (paste-ready: reranked contrasts per system)')
+    print('APPENDIX G TABLE (paste-ready: reranked contrasts per system)')
     print('=' * 75)
 
     # Key contrasts for Appendix G (focus on null + compression)
