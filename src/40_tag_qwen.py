@@ -8,7 +8,7 @@ usage: python src/40_tag_qwen.py [--limit N]   (--limit runs a smoke test on the
 
 GPU required (fp16 ~28 GB).
 Input : data/processed/tag_reextraction_input.csv (doc_id,text; withheld - contains the works)
-Output: results/qwen_tags_raw_20260917.jsonl (checkpointed, resumable; one record per attempt; no text)
+Output: results/qwen_tags_raw_20260917.jsonl (checkpointed, resumable; one record per attempt: parsed tags and the tag lines of the model output; no text, no summary)
 """
 import argparse
 import hashlib
@@ -187,9 +187,11 @@ def main():
                 tags = parse_tags(out)
                 ok = tags["세계관"] is not None
                 n_ok += ok
-                rec = {"doc_id": doc_id, "round": rnd, "ok": ok, "raw": out[:300],
-                       "worldview": tags["세계관"], "narrative_type": tags["서사형"],
-                       "emotion": tags["정서"], "one_line_summary_qwen": tags["한줄요약"]}
+                # The prompt also yields a one-line summary; it is not used (the one-line summary is a retrieval
+                # field and stays fixed) and is not stored.
+                raw_tags = "\n".join(l for l in out.split("\n") if not l.strip().startswith("[한줄요약]"))[:300]
+                rec = {"doc_id": doc_id, "round": rnd, "ok": ok, "raw": raw_tags,
+                       "worldview": tags["세계관"], "narrative_type": tags["서사형"], "emotion": tags["정서"]}
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             f.flush()
             if (i // BATCH) % 10 == 0:

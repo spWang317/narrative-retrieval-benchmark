@@ -278,7 +278,7 @@ Re-extracts the three categorical tags (worldview, narrative type, emotion) for 
 - Output: `data/processed/tag_reextraction_input.csv` (withheld)
 
 **`40_tag_qwen.py`** — Qwen2.5-14B tag extraction (GPU, fp16 ~28 GB; batched, checkpointed; the prompt's md5 is asserted against `01_tag_base.py`; `--limit N` for a smoke test)
-- Output: `results/qwen_tags_raw_20260917.jsonl` (one record per attempt: parsed tags, model output, no text)
+- Output: `results/qwen_tags_raw_20260917.jsonl` (one record per attempt: parsed tags and the tag lines of the model output; the one-line summary the prompt also yields is not stored)
 
 **`41_merge_qwen_tags.py`** — Merge attempts into one tag table; works without a valid parse would keep their Solar tags (none did)
 - Output: `results/qwen_tags_20260917.csv`
@@ -327,7 +327,7 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 | Path | Description |
 |---|---|
 | `src/` | All 39 pipeline scripts |
-| `results/qwen_tags_20260917.csv`, `qwen_tags_raw_20260917.jsonl`, `judge_rendering_qwen_tags_20260917.json`, `analysis_tagmatch_qwen_20260917.*`, `analysis_rendering_qwen_tags_20260917.*` | Open-weight tag re-extraction: tag table, per-attempt model outputs (no text), re-judged scores (score and confidence only), and the analyses of Appendix M |
+| `results/qwen_tags_20260917.csv`, `qwen_tags_raw_20260917.jsonl`, `judge_rendering_qwen_tags_20260917.json`, `analysis_tagmatch_qwen_20260917.*`, `analysis_rendering_qwen_tags_20260917.*` | Open-weight tag re-extraction: tag table, per-attempt parsed tags (no text, no summaries), re-judged scores (score and confidence only), and the analyses of Appendix M |
 | `human_tag_validation/author_labels_60.csv`, `stats_author60.txt` | The author's labels for 60 stratified works (tags, schema-fit, fidelity, factual-error flags) and the derived statistics (Appendix L); no text |
 | `results/*_20260916.*` | Stage 11–13 outputs: label-control retrieval and judgments, rendering-sensitivity judgments (scores only) and analyses, query-subgroup results |
 | `benchmark/benchmark_main_100.json` | GPT-4o first-pass 100 queries |
