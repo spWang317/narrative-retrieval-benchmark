@@ -3,7 +3,7 @@
 
 Prompts, temperature (0.2), max_new_tokens (800 D / 700 E), input caps
 (7500 D / 8000 E chars), >=3-char validation, and <=3 retry rounds mirror the
-original Solar pipeline (repo/src/02, 03) character-for-character. Generation
+original Solar pipeline (src/02, 03) character-for-character. Generation
 is batched (left padding) for throughput; retries run as later rounds.
 
 GPU required (fp16 ~28 GB).

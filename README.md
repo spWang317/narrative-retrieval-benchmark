@@ -27,6 +27,7 @@ Tags: **[R]** = released in the public repo, **[W]** = withheld (not in the publ
 ```
 narrative_retrieval_benchmark/
 ├── src/                             # 39 numbered pipeline scripts (00–38)    [R]
+├── .env.example                     # API key names to copy into .env         [R]
 ├── benchmark/
 │   ├── benchmark_main_100.json      # GPT-4o first-pass 100 queries           [R]
 │   ├── benchmark_main_final.json    # filtered 91 queries used in experiments [R]
@@ -265,7 +266,7 @@ Re-judges the released top-3 pairs of the main analysis under two alternative ca
 
 **`37_query_subgroup.py`** — Schema and structure contrasts within two pre-specified query subsets defined by benchmark fields (narrative-driven category; narrative-type specified) plus one exploratory label-subset cut; descriptive, no multiplicity correction across subsets. Runs from released files. Output: `results/query_subgroup_20260916.*`
 
-**`38_tag_validation_stats.py`** — Agreement between the author's tags for 60 stratified works (`human_tag_validation/author_labels_60.csv`) and the model tags, tag-match flip rate over the 91 queries, schema-fit and stage-fidelity ratings, and the count of stage summaries stating an event absent from the work. Runs from released files.
+**`38_tag_validation_stats.py`** — Agreement between the author's tags for 60 stratified works (`human_tag_validation/author_labels_60.csv`) and the model tags, tag-match flip rate over the 91 queries, schema-fit and stage-fidelity ratings, and the count of stage summaries stating an event absent from the work. Runs from released files. Output: `human_tag_validation/stats_author60.txt`
 
 ## Running the Pipeline
 

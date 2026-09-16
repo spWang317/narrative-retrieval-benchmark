@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Content-overlap diagnostics between the flat summary and the label-stripped stage prose: per-work lexical similarity between the flat summary and
-the label-stripped stage prose (same construction as 31_label_control_retrieve.py, one-line prefix removed). Char 1-4 TF-IDF cosine + content-token Jaccard.
+"""Per-work lexical similarity between the flat summary and the label-stripped stage prose (same construction as 31_label_control_retrieve.py, one-line prefix removed). Char 1-4 TF-IDF cosine + content-token Jaccard.
 Aggregates only; no text is written."""
 import csv, re
 from pathlib import Path
