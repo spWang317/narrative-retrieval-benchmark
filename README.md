@@ -14,11 +14,13 @@ python src/36_analyze_rendering.py full_text     # judge-rendering sensitivity (
 python src/36_analyze_rendering.py tags_only
 python src/37_query_subgroup.py                  # query-subgroup re-analysis (Appendix K)
 python src/38_tag_validation_stats.py            # human tag validation (Appendix L)
+python src/42_tagmatch_qwen.py                   # tag re-extraction: agreement and P@3 (Appendix M)
+python src/36_analyze_rendering.py qwen_tags --judge-file results/judge_rendering_qwen_tags_20260917.json --out-prefix results/analysis_rendering_qwen_tags_20260917
 ```
 
 ## Pipeline Overview
 
-The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus two supplementary analysis scripts (`src/17`, `src/30`), seven stage-level / open-judge scripts (`src/18`–`src/24`, Stage 9), five summarizer-replication scripts (`src/25`–`src/29`, Stage 10), and eight scripts for the label-removed control, judge-rendering sensitivity, query-subgroup and tag-validation analyses (`src/31`–`src/38`, Stages 11–13). Expected total runtime on the full corpus: ~14 hours for Stages 1–8 (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking check), plus ~1 hour of GPU time for Stage 9 (stage-level embedding + open-judge), ~8 GPU-hours for Stage 10 (full-corpus re-summarization), ~1 CPU-hour for the mE5 re-encoding in Stage 11, and ~2 hours of Claude API calls for the two judge-rendering variants in Stage 12; the Stage 11–13 analysis scripts (`src/33`, `src/34`, `src/36`–`src/38`) run in minutes from released files.
+The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus two supplementary analysis scripts (`src/17`, `src/30`), seven stage-level / open-judge scripts (`src/18`–`src/24`, Stage 9), five summarizer-replication scripts (`src/25`–`src/29`, Stage 10), eight scripts for the label-removed control, judge-rendering sensitivity, query-subgroup and tag-validation analyses (`src/31`–`src/38`, Stages 11–13), and five scripts for the open-weight tag re-extraction (`src/39`–`src/43`, Stage 14). Expected total runtime on the full corpus: ~14 hours for Stages 1–8 (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking check), plus ~1 hour of GPU time for Stage 9 (stage-level embedding + open-judge), ~8 GPU-hours for Stage 10 (full-corpus re-summarization), ~1 CPU-hour for the mE5 re-encoding in Stage 11, and ~2 hours of Claude API calls for the two judge-rendering variants in Stage 12; the Stage 11–13 analysis scripts (`src/33`, `src/34`, `src/36`–`src/38`) run in minutes from released files. Stage 14 needs ~1 GPU-hour for the re-extraction (`src/40`) and ~1 hour of Claude API calls for the re-judging (`src/43`); its analyses (`src/41`, `src/42`, `src/36`) run from released files.
 
 ## Folder Structure
 
@@ -26,7 +28,7 @@ Tags: **[R]** = released in the public repo, **[W]** = withheld (not in the publ
 
 ```
 narrative_retrieval_benchmark/
-├── src/                             # 39 numbered pipeline scripts (00–38)    [R]
+├── src/                             # 44 numbered pipeline scripts (00–43)    [R]
 ├── .env.example                     # API key names to copy into .env         [R]
 ├── benchmark/
 │   ├── benchmark_main_100.json      # GPT-4o first-pass 100 queries           [R]
@@ -268,6 +270,25 @@ Re-judges the released top-3 pairs of the main analysis under two alternative ca
 
 **`38_tag_validation_stats.py`** — Agreement between the author's tags for 60 stratified works (`human_tag_validation/author_labels_60.csv`) and the model tags, tag-match flip rate over the 91 queries, schema-fit and stage-fidelity ratings, and the count of stage summaries stating an event absent from the work. Runs from released files. Output: `human_tag_validation/stats_author60.txt`
 
+### Stage 14: Open-Weight Tag Re-extraction (Appendix M)
+
+Re-extracts the three categorical tags (worldview, narrative type, emotion) for all 2,558 works with Qwen2.5-14B-Instruct under the tagging prompt, closed vocabularies, and parser of `01_tag_base.py`, then re-runs both evaluation metrics with the new tags: tag-match P@3 from the released retrieval outputs and Claude judging of the same 2,856 top-3 pairs with only the tag values changed. The one-line summary is a retrieval field and is held fixed. Design and interpretation rules were fixed before the run.
+
+**`39_tag_reextraction_input.py`** — Export doc_id and text for the 2,558 filtered works (withheld; requires the withheld tagged CSV)
+- Output: `data/processed/tag_reextraction_input.csv` (withheld)
+
+**`40_tag_qwen.py`** — Qwen2.5-14B tag extraction (GPU, fp16 ~28 GB; batched, checkpointed; the prompt's md5 is asserted against `01_tag_base.py`; `--limit N` for a smoke test)
+- Output: `results/qwen_tags_raw_20260917.jsonl` (one record per attempt: parsed tags, model output, no text)
+
+**`41_merge_qwen_tags.py`** — Merge attempts into one tag table; works without a valid parse would keep their Solar tags (none did)
+- Output: `results/qwen_tags_20260917.csv`
+
+**`42_tagmatch_qwen.py`** — Agreement between the re-extracted tags, the Solar tags, and the author's 60 labels (including exact McNemar tests); tag-match flip rate and random-tag baseline; P@3 per system and condition with the six pairwise contrasts under both tag sets. Runs from released files.
+- Output: `results/analysis_tagmatch_qwen_20260917.*`
+
+**`43_judge_qwen_tags.py`** — Claude re-judging of the 2,856 pairs with the original rendering and the re-extracted tags in the candidate card (score and confidence only are written)
+- Output: `results/judge_rendering_qwen_tags_20260917.json`; analyzed with `36_analyze_rendering.py qwen_tags --judge-file ... --out-prefix ...` → `results/analysis_rendering_qwen_tags_20260917.*`
+
 ## Running the Pipeline
 
 ```bash
@@ -306,6 +327,7 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 | Path | Description |
 |---|---|
 | `src/` | All 39 pipeline scripts |
+| `results/qwen_tags_20260917.csv`, `qwen_tags_raw_20260917.jsonl`, `judge_rendering_qwen_tags_20260917.json`, `analysis_tagmatch_qwen_20260917.*`, `analysis_rendering_qwen_tags_20260917.*` | Open-weight tag re-extraction: tag table, per-attempt model outputs (no text), re-judged scores (score and confidence only), and the analyses of Appendix M |
 | `human_tag_validation/author_labels_60.csv`, `stats_author60.txt` | The author's labels for 60 stratified works (tags, schema-fit, fidelity, factual-error flags) and the derived statistics (Appendix L); no text |
 | `results/*_20260916.*` | Stage 11–13 outputs: label-control retrieval and judgments, rendering-sensitivity judgments (scores only) and analyses, query-subgroup results |
 | `benchmark/benchmark_main_100.json` | GPT-4o first-pass 100 queries |
@@ -346,6 +368,7 @@ External users cannot re-run Stages 1–4 (corpus preparation, tagging, embeddin
 - **Stage 7 (`13_final_analysis.py`)** — reads `results/retrieval_*.json` + `results/judge_*.json` and produces the main statistical tables in the paper (Tables 1, 2). No raw text needed.
 - **Appendix F human validation (`12_human_annotation_3sys.py --analyze`)** — reads `human_annotation_3sys/annotations.json` + `results/judge_*.json` and reproduces the per-system intra-annotator correlations, judge–human Pearson/Spearman correlations, and the Appendix F table (Table 6).
 - **Appendix G rerank robustness analysis (`16_reranker_analysis.py`)** — reads `results/judge_reranked_*.json` + `results/judge_judge_full_n91*.json` and reproduces the Appendix G Table 7 numbers.
+- **Appendix M (`41_merge_qwen_tags.py`, `42_tagmatch_qwen.py`, `36_analyze_rendering.py qwen_tags`)** — read `results/qwen_tags_raw_20260917.jsonl`, `results/judge_rendering_qwen_tags_20260917.json`, the released retrieval and judge files, `data/public/data_public.csv`, and `human_tag_validation/author_labels_60.csv`, and reproduce every table and statistic in that appendix; the re-extraction itself (`40`) needs the withheld texts and a GPU, and the re-judging (`43`) needs an API key.
 - **Appendices I–L (`33_label_control_analyze.py`, `36_analyze_rendering.py`, `37_query_subgroup.py`, `38_tag_validation_stats.py`)** — read the released `results/*_20260916.*` files, `data/public/data_public.csv`, and `human_tag_validation/author_labels_60.csv` and reproduce every table and statistic in those appendices. Regenerating the label-control index, the content-overlap statistics, or the full-text judgments would require the withheld texts.
 - **Stage 6 judge re-run (`11_llm_judge.py`)** — if you want to re-judge with a different Claude version, you can do so from the released `results/retrieval_*.json` and `data/public/data_public.csv` (the judge sees only title/author/summary/tags, not full text).
 - **Stage 9 analysis (`22_analyze_stage_level.py`)** — reads `results/retrieval_stagelevel_me5_*.json` + `results/judge_stagelevel_me5_*.json` + `data/public/data_public.csv` and reproduces the stage-level contrast table. No raw text needed.

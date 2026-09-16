@@ -52,9 +52,10 @@ def contrasts(per):
     return res, qs_all
 def fmt(r): return f"n={r['n']:2d} Δ={r['delta']:+.3f} d={r['d']:+.3f} [{r['ci'][0]:+.2f},{r['ci'][1]:+.2f}] p_t={r['p_t']:.4f} p_holm10={r['p_holm10']:.4f} p_w={r['p_w']:.4f}"
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("variant"); ap.add_argument("--subsample20", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("variant"); ap.add_argument("--subsample20", action="store_true"); ap.add_argument("--judge-file", default=None, help="judge file to analyze (default: results/judge_rendering_<variant>_20260916.json)"); ap.add_argument("--out-prefix", default=None, help="output path prefix (default: results/analysis_rendering_<variant>_20260916)"); a = ap.parse_args()
     variant, sub = a.variant, a.subsample20; tag = f"{variant}{'_sub20' if sub else ''}"
-    vp_all = json.loads((HERE / f"judge_rendering_{tag}_20260916.json").read_text(encoding="utf-8"))["pairs"]
+    jf = Path(a.judge_file) if a.judge_file else HERE / f"judge_rendering_{tag}_20260916.json"; op = Path(a.out_prefix) if a.out_prefix else HERE / f"analysis_rendering_{tag}_20260916"
+    vp_all = json.loads(jf.read_text(encoding="utf-8"))["pairs"]
     vp = {k: v["score"] for k, v in vp_all.items() if v.get("ok")}; nfail = sum(1 for v in vp_all.values() if not v.get("ok"))
     qfilter = {k.split("|")[0] for k in vp_all} if sub else None
     out = {"variant": variant, "subsample20": sub, "n_pairs_ok": len(vp), "n_pairs_failed": nfail, "systems": {}}
@@ -80,5 +81,5 @@ def main():
             lines.append(f"  {a_}-{b_} DiD={r['did_mean']:+.3f} d={r['did_d']:+.3f} p={r['p']:.4f} p_holm6={ph:.4f} | SD ratio " + ("n/a" if sr is None else f"{sr:.2f}"))
         clean = lambda c: {f"{a_}-{b_}": {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in c[(a_, b_)].items() if k != "diff"} for a_, b_ in FAM10}
         out["systems"][s] = {"universe": len(univ), "common_pairs": len(common), "r1_only": len(r1u - vpu), "variant_only": len(vpu - r1u), "neither": len(univ - r1u - vpu), "R1": clean(c1), variant: clean(c2), "DiD": did}
-    txt = "\n".join(lines); (HERE / f"analysis_rendering_{tag}_20260916.txt").write_text(txt, encoding="utf-8"); (HERE / f"analysis_rendering_{tag}_20260916.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"); print(txt)
+    txt = "\n".join(lines); op.with_suffix(".txt").write_text(txt, encoding="utf-8"); op.with_suffix(".json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"); print(txt)
 if __name__ == "__main__": main()
