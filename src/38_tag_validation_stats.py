@@ -39,6 +39,7 @@ for q in qs:
 ff = np.array([float(r["freytag_fit"]) for r in rows]); gf = np.array([float(r["gsjg_fit"]) for r in rows]); pref = collections.Counter(r["better_rule"] for r in rows)
 ffi = np.array([float(r["freytag_fidelity"]) for r in rows]); gfi = np.array([float(r["gsjg_fidelity"]) for r in rows]); err = collections.Counter(r["summary_factual_error"] for r in rows)
 lines = []
+lines.append(f"n={len(rows)} works; sampling strata: {dict(collections.Counter(r['stratum'] for r in rows))}; author-labelled fantastical {sum(w == '환상' for w in hw)}")
 lines.append(f"worldview: raw agreement {agree:.3f} | kappa {kappa(hw, mw):.3f} | PABAK {2 * agree - 1:.3f}")
 lines.append(f"worldview label counts (author vs model): {dict(collections.Counter(hw))} vs {dict(collections.Counter(mw))}")
 lines.append(f"narrative: any-overlap {na:.3f} | Jaccard {nj:.3f} | per-label {json.dumps(npr, ensure_ascii=False)}")

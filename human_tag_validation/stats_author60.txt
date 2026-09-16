@@ -1,3 +1,4 @@
+n=60 works; sampling strata: {'서사형:깨달음': 8, '서사형:회상': 8, '서사형:관계': 8, '서사형:변화': 8, '서사형:대결': 8, '서사형:균열': 8, '세계관:환상': 11, '무작위': 1}; author-labelled fantastical 22
 worldview: raw agreement 0.833 | kappa 0.603 | PABAK 0.667
 worldview label counts (author vs model): {'환상': 22, '일상': 38} vs {'일상': 48, '환상': 12}
 narrative: any-overlap 0.517 | Jaccard 0.414 | per-label {"관계": {"n_author": 9, "n_model": 14, "precision": 0.5, "recall": 0.7777777777777778}, "균열": {"n_author": 7, "n_model": 20, "precision": 0.2, "recall": 0.5714285714285714}, "깨달음": {"n_author": 27, "n_model": 8, "precision": 0.875, "recall": 0.25925925925925924}, "대결": {"n_author": 10, "n_model": 8, "precision": 0.625, "recall": 0.5}, "변화": {"n_author": 6, "n_model": 13, "precision": 0.23076923076923078, "recall": 0.5}, "회상": {"n_author": 9, "n_model": 8, "precision": 0.625, "recall": 0.5555555555555556}}
