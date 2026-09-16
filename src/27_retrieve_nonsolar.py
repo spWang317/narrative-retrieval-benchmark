@@ -2,12 +2,12 @@
 """Embed the four summarizer-replication conditions with mE5 and retrieve top-10
 (Appendix H).
 
-Field construction mirrors repo/src/06_build_db_e5.py exactly:
+Field construction mirrors src/06_build_db_e5.py exactly:
   passage: {한줄요약}\n{stage}: {val}...   (one-line prefix fixed to Solar output)
 Conditions: D_solar / E_solar / D_qwen / E_qwen over the same stage-complete
 corpus (2,556 stage-complete works; 2,550 pass validation under both summarizers and are indexed); queries embedded with the "query: " prefix; cosine similarity.
 
-Output: retrieval_nonsolar.json (same schema family as repo/results retrieval files)
+Output: retrieval_nonsolar.json (same schema family as results retrieval files)
 """
 import json
 from pathlib import Path

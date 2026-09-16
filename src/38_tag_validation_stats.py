@@ -40,7 +40,11 @@ ff = np.array([float(r["freytag_fit"]) for r in rows]); gf = np.array([float(r["
 ffi = np.array([float(r["freytag_fidelity"]) for r in rows]); gfi = np.array([float(r["gsjg_fidelity"]) for r in rows]); err = collections.Counter(r["summary_factual_error"] for r in rows)
 lines = []
 lines.append(f"worldview: raw agreement {agree:.3f} | kappa {kappa(hw, mw):.3f} | PABAK {2 * agree - 1:.3f}")
+lines.append(f"worldview label counts (author vs model): {dict(collections.Counter(hw))} vs {dict(collections.Counter(mw))}")
 lines.append(f"narrative: any-overlap {na:.3f} | Jaccard {nj:.3f} | per-label {json.dumps(npr, ensure_ascii=False)}")
+n_dis = sum(not (set(norm(r["narrative"])) & set(norm(pub[r["doc_id"]]["narrative_type"]))) for r in rows)
+dis = collections.Counter((",".join(norm(pub[r["doc_id"]]["narrative_type"])), ",".join(norm(r["narrative"]))) for r in rows if not (set(norm(r["narrative"])) & set(norm(pub[r["doc_id"]]["narrative_type"]))))
+lines.append(f"narrative disagreements (no shared label): {n_dis}; model -> author pairs: {[(f'{m}->{h}', c) for (m, h), c in dis.most_common()]}")
 lines.append(f"emotion: any-overlap {ea:.3f} | Jaccard {ej:.3f} | per-label {json.dumps(epr, ensure_ascii=False)}")
 lines.append(f"tag-match flips over 91 queries x 60 works: {flip}/{tot} = {flip / tot:.3f} (model-true {m_true}, author-true {h_true})")
 lines.append(f"schema fit: mean Freytag {ff.mean():.2f} vs giseungjeongyeol {gf.mean():.2f}, paired t p={stats.ttest_rel(gf, ff).pvalue:.4f}; preference by rule: {dict(pref)}")

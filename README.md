@@ -2,6 +2,20 @@
 
 This repository contains the code, data, and benchmark for our ARR submission on whether explicit plot structure annotations (Freytag's 5-act and Giseungjeongyeol's 4-part) improve neural retrieval for Korean flash fiction.
 
+## Quick Reproduction (no API key, no raw text)
+
+The statistical tables in the paper are recomputed from the released files alone:
+
+```bash
+pip install -r requirements.txt
+python src/13_final_analysis.py                  # main paired tests (Tables 1-2)
+python src/33_label_control_analyze.py           # label-removed control (Appendix I)
+python src/36_analyze_rendering.py full_text     # judge-rendering sensitivity (Appendix J)
+python src/36_analyze_rendering.py tags_only
+python src/37_query_subgroup.py                  # query-subgroup re-analysis (Appendix K)
+python src/38_tag_validation_stats.py            # human tag validation (Appendix L)
+```
+
 ## Pipeline Overview
 
 The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus two supplementary analysis scripts (`src/17`, `src/30`), seven stage-level / open-judge scripts (`src/18`–`src/24`, Stage 9), five summarizer-replication scripts (`src/25`–`src/29`, Stage 10), and eight scripts for the label-removed control, judge-rendering sensitivity, query-subgroup and tag-validation analyses (`src/31`–`src/38`, Stages 11–13). Expected total runtime on the full corpus: ~14 hours for Stages 1–8 (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking check), plus ~1 hour of GPU time for Stage 9 (stage-level embedding + open-judge), ~8 GPU-hours for Stage 10 (full-corpus re-summarization), ~1 CPU-hour for the mE5 re-encoding in Stage 11, and ~2 hours of Claude API calls for the two judge-rendering variants in Stage 12; the Stage 11–13 analysis scripts (`src/33`, `src/34`, `src/36`–`src/38`) run in minutes from released files.
@@ -296,7 +310,7 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 | `benchmark/benchmark_main_100.json` | GPT-4o first-pass 100 queries |
 | `benchmark/benchmark_main_final.json` | Filtered 91 queries used in all experiments |
 | `benchmark/README.md` | Filtering rationale + removed-ID list |
-| `data/public/data_public.csv` | Per-work metadata, tags, and one-line summary for all 2,558 filtered works. **Full text column omitted.** |
+| `data/public/data_public.csv` | Per-work metadata, tags, and one-line summary for all 2,558 filtered works. **Full text column omitted**; author birth year and gender are not released. |
 | `data/book_list_summary.csv` | Per-book metadata (title, author, publisher, publication year, ISBN, country) for all 133 purchased books (126 of which contribute works to the filtered corpus; the length filter removes every work of the other seven). Released as a reproducibility aid in lieu of full text. |
 | `results/retrieval_full_n91_pure_*.json`, `retrieval_e5_n91_*.json`, `retrieval_bm25_n91_*.json` | Top-10 first-stage retrieval results per (query, condition) pair for Solar / mE5 / BM25 respectively |
 | `results/retrieval_{solar,e5,bm25}_reranked_*.json` | Top-3 reranked results from `dragonkue/bge-reranker-v2-m3-ko` (Appendix G) |
