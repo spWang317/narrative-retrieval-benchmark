@@ -1,0 +1,74 @@
+rendering sensitivity — variant full_text, ok pairs 2856, failed pairs 0
+Holm m=10 (all pairwise, within system x rendering); decision statistic paired t; CI = bootstrap 95% of d_z; R1 = released judgments averaged per (query, doc) pair; DiD Holm m=6 within system
+
+=== solar  (top-3 pair universe 975; judged in both 970; R1-only 0, variant-only 5, neither 0; missing slots (both) 5; queries 91)
+condition means R1 -> variant (queries with all five conditions): A: 5.61->6.98, B: 6.92->7.24, C: 6.52->7.51, D: 6.49->7.49, E: 6.57->7.55
+--- R1 original rendering (same queries, pair-averaged)
+  E-D n=91 Δ=+0.082 d=+0.070 [-0.14,+0.28] p_t=0.5066 p_holm10=1.0000 p_w=0.4810
+  E-C n=91 Δ=+0.052 d=+0.045 [-0.16,+0.26] p_t=0.6712 p_holm10=1.0000 p_w=0.7299
+  D-C n=91 Δ=-0.030 d=-0.025 [-0.22,+0.19] p_t=0.8126 p_holm10=1.0000 p_w=0.9223
+  B-A n=91 Δ=+1.313 d=+0.715 [+0.48,+1.00] p_t=0.0000 p_holm10=0.0000 p_w=0.0000
+  C-A n=91 Δ=+0.906 d=+0.607 [+0.41,+0.82] p_t=0.0000 p_holm10=0.0000 p_w=0.0000
+  C-B n=91 Δ=-0.408 d=-0.271 [-0.49,-0.07] p_t=0.0114 p_holm10=0.0685 p_w=0.0102
+--- variant full_text
+  E-D n=91 Δ=+0.066 d=+0.052 [-0.15,+0.27] p_t=0.6227 p_holm10=1.0000 p_w=0.4896
+  E-C n=91 Δ=+0.042 d=+0.030 [-0.18,+0.24] p_t=0.7767 p_holm10=1.0000 p_w=0.8400
+  D-C n=91 Δ=-0.024 d=-0.017 [-0.23,+0.19] p_t=0.8742 p_holm10=1.0000 p_w=0.7559
+  B-A n=91 Δ=+0.262 d=+0.107 [-0.10,+0.32] p_t=0.3084 p_holm10=1.0000 p_w=0.3033
+  C-A n=91 Δ=+0.529 d=+0.296 [+0.09,+0.51] p_t=0.0059 p_holm10=0.0585 p_w=0.0092
+  C-B n=91 Δ=+0.267 d=+0.154 [-0.05,+0.36] p_t=0.1450 p_holm10=0.8698 p_w=0.1942
+--- attenuation test: DiD = (variant a-b) - (R1 a-b) per query; one-sample t; Holm m=6 within system; SD ratio of paired diffs (variant/R1)
+  E-D DiD=-0.016 d=-0.011 p=0.9173 p_holm6=1.0000 | SD ratio 1.09
+  E-C DiD=-0.010 d=-0.007 p=0.9436 p_holm6=1.0000 | SD ratio 1.22
+  D-C DiD=+0.006 d=+0.004 p=0.9690 p_holm6=1.0000 | SD ratio 1.19
+  B-A DiD=-1.052 d=-0.587 p=0.0000 p_holm6=0.0000 | SD ratio 1.33
+  C-A DiD=-0.377 d=-0.241 p=0.0238 p_holm6=0.0954 | SD ratio 1.20
+  C-B DiD=+0.675 d=+0.451 p=0.0000 p_holm6=0.0002 | SD ratio 1.15
+
+=== e5  (top-3 pair universe 1070; judged in both 1068; R1-only 0, variant-only 2, neither 0; missing slots (both) 2; queries 91)
+condition means R1 -> variant (queries with all five conditions): A: 5.01->6.31, B: 7.10->7.02, C: 5.96->6.89, D: 6.67->7.23, E: 6.48->7.04
+--- R1 original rendering (same queries, pair-averaged)
+  E-D n=91 Δ=-0.189 d=-0.157 [-0.37,+0.05] p_t=0.1370 p_holm10=0.1370 p_w=0.1111
+  E-C n=91 Δ=+0.519 d=+0.401 [+0.20,+0.63] p_t=0.0002 p_holm10=0.0007 p_w=0.0005
+  D-C n=91 Δ=+0.708 d=+0.516 [+0.31,+0.75] p_t=0.0000 p_holm10=0.0000 p_w=0.0000
+  B-A n=91 Δ=+2.092 d=+1.312 [+1.08,+1.62] p_t=0.0000 p_holm10=0.0000 p_w=0.0000
+  C-A n=91 Δ=+0.953 d=+0.659 [+0.45,+0.90] p_t=0.0000 p_holm10=0.0000 p_w=0.0000
+  C-B n=91 Δ=-1.139 d=-0.936 [-1.19,-0.73] p_t=0.0000 p_holm10=0.0000 p_w=0.0000
+--- variant full_text
+  E-D n=91 Δ=-0.190 d=-0.130 [-0.33,+0.08] p_t=0.2186 p_holm10=1.0000 p_w=0.3574
+  E-C n=91 Δ=+0.148 d=+0.096 [-0.11,+0.32] p_t=0.3620 p_holm10=1.0000 p_w=0.3252
+  D-C n=91 Δ=+0.339 d=+0.205 [-0.00,+0.40] p_t=0.0541 p_holm10=0.3247 p_w=0.1160
+  B-A n=91 Δ=+0.711 d=+0.319 [+0.11,+0.54] p_t=0.0031 p_holm10=0.0229 p_w=0.0063
+  C-A n=91 Δ=+0.581 d=+0.321 [+0.12,+0.55] p_t=0.0029 p_holm10=0.0229 p_w=0.0030
+  C-B n=91 Δ=-0.130 d=-0.069 [-0.27,+0.14] p_t=0.5098 p_holm10=1.0000 p_w=0.7840
+--- attenuation test: DiD = (variant a-b) - (R1 a-b) per query; one-sample t; Holm m=6 within system; SD ratio of paired diffs (variant/R1)
+  E-D DiD=-0.001 d=-0.001 p=0.9934 p_holm6=0.9934 | SD ratio 1.22
+  E-C DiD=-0.371 d=-0.251 p=0.0186 p_holm6=0.0557 | SD ratio 1.19
+  D-C DiD=-0.370 d=-0.285 p=0.0078 p_holm6=0.0312 | SD ratio 1.21
+  B-A DiD=-1.381 d=-0.755 p=0.0000 p_holm6=0.0000 | SD ratio 1.40
+  C-A DiD=-0.373 d=-0.225 p=0.0344 p_holm6=0.0688 | SD ratio 1.25
+  C-B DiD=+1.009 d=+0.672 p=0.0000 p_holm6=0.0000 | SD ratio 1.54
+
+=== bm25  (top-3 pair universe 1117; judged in both 1107; R1-only 0, variant-only 10, neither 0; missing slots (both) 10; queries 91)
+condition means R1 -> variant (queries with all five conditions): A: 4.36->5.36, B: 5.04->5.20, C: 4.59->5.50, D: 4.66->5.60, E: 4.65->5.66
+--- R1 original rendering (same queries, pair-averaged)
+  E-D n=91 Δ=-0.011 d=-0.007 [-0.22,+0.20] p_t=0.9436 p_holm10=1.0000 p_w=0.9193
+  E-C n=91 Δ=+0.067 d=+0.044 [-0.16,+0.25] p_t=0.6774 p_holm10=1.0000 p_w=0.8207
+  D-C n=91 Δ=+0.078 d=+0.057 [-0.15,+0.27] p_t=0.5901 p_holm10=1.0000 p_w=0.6109
+  B-A n=91 Δ=+0.682 d=+0.369 [+0.17,+0.59] p_t=0.0007 p_holm10=0.0067 p_w=0.0012
+  C-A n=91 Δ=+0.225 d=+0.131 [-0.08,+0.35] p_t=0.2131 p_holm10=0.8523 p_w=0.1860
+  C-B n=91 Δ=-0.457 d=-0.258 [-0.47,-0.06] p_t=0.0156 p_holm10=0.1402 p_w=0.0210
+--- variant full_text
+  E-D n=91 Δ=+0.062 d=+0.037 [-0.17,+0.25] p_t=0.7232 p_holm10=1.0000 p_w=0.6528
+  E-C n=91 Δ=+0.167 d=+0.094 [-0.11,+0.30] p_t=0.3726 p_holm10=1.0000 p_w=0.3276
+  D-C n=91 Δ=+0.104 d=+0.054 [-0.16,+0.26] p_t=0.6107 p_holm10=1.0000 p_w=0.8469
+  B-A n=91 Δ=-0.159 d=-0.064 [-0.28,+0.14] p_t=0.5438 p_holm10=1.0000 p_w=0.5562
+  C-A n=91 Δ=+0.139 d=+0.066 [-0.14,+0.28] p_t=0.5278 p_holm10=1.0000 p_w=0.4826
+  C-B n=91 Δ=+0.299 d=+0.149 [-0.06,+0.38] p_t=0.1589 p_holm10=1.0000 p_w=0.0954
+--- attenuation test: DiD = (variant a-b) - (R1 a-b) per query; one-sample t; Holm m=6 within system; SD ratio of paired diffs (variant/R1)
+  E-D DiD=+0.074 d=+0.051 p=0.6258 p_holm6=1.0000 | SD ratio 1.10
+  E-C DiD=+0.100 d=+0.066 p=0.5318 p_holm6=1.0000 | SD ratio 1.17
+  D-C DiD=+0.027 d=+0.017 p=0.8714 p_holm6=1.0000 | SD ratio 1.42
+  B-A DiD=-0.841 d=-0.452 p=0.0000 p_holm6=0.0002 | SD ratio 1.35
+  C-A DiD=-0.085 d=-0.046 p=0.6592 p_holm6=1.0000 | SD ratio 1.23
+  C-B DiD=+0.756 d=+0.484 p=0.0000 p_holm6=0.0001 | SD ratio 1.13

@@ -4,7 +4,7 @@ This repository contains the code, data, and benchmark for our ARR submission on
 
 ## Pipeline Overview
 
-The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus two supplementary analysis scripts (`src/17`, `src/30`), seven stage-level / open-judge scripts (`src/18`–`src/24`, Stage 9), and five summarizer-replication scripts (`src/25`–`src/29`, Stage 10). Expected total runtime on the full corpus: ~14 hours for Stages 1–8 (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking check), plus ~1 hour of GPU time for Stage 9 (stage-level embedding + open-judge) and ~8 GPU-hours for Stage 10 (full-corpus re-summarization).
+The full pipeline runs in 17 numbered scripts (`src/00` through `src/16`), each documented below, plus two supplementary analysis scripts (`src/17`, `src/30`), seven stage-level / open-judge scripts (`src/18`–`src/24`, Stage 9), five summarizer-replication scripts (`src/25`–`src/29`, Stage 10), and eight scripts for the label-removed control, judge-rendering sensitivity, query-subgroup and tag-validation analyses (`src/31`–`src/38`, Stages 11–13). Expected total runtime on the full corpus: ~14 hours for Stages 1–8 (dominated by Solar API calls during tagging/DB construction and Claude API calls during judgment across all three retrieval systems, plus ~1 hour for the cross-encoder reranking check), plus ~1 hour of GPU time for Stage 9 (stage-level embedding + open-judge), ~8 GPU-hours for Stage 10 (full-corpus re-summarization), ~1 CPU-hour for the mE5 re-encoding in Stage 11, and ~2 hours of Claude API calls for the two judge-rendering variants in Stage 12; the Stage 11–13 analysis scripts (`src/33`, `src/34`, `src/36`–`src/38`) run in minutes from released files.
 
 ## Folder Structure
 
@@ -12,7 +12,7 @@ Tags: **[R]** = released in the public repo, **[W]** = withheld (not in the publ
 
 ```
 narrative_retrieval_benchmark/
-├── src/                             # 31 numbered pipeline scripts (00–30)    [R]
+├── src/                             # 39 numbered pipeline scripts (00–38)    [R]
 ├── benchmark/
 │   ├── benchmark_main_100.json      # GPT-4o first-pass 100 queries           [R]
 │   ├── benchmark_main_final.json    # filtered 91 queries used in experiments [R]
@@ -22,11 +22,12 @@ narrative_retrieval_benchmark/
 │   ├── raw/data.csv                 # 2,921 raw flash fiction works           [W] (full text, copyright)
 │   ├── processed/                   # filtered + tagged CSVs                  [W] (retain full text column)
 │   ├── public/data_public.csv       # text-stripped metadata + tags + one-line summary for 2,558 works [R]
-│   └── book_list_summary.csv        # per-book metadata (title, author, publisher, pub_year, isbn, country) for 133 source books [R]
+│   └── book_list_summary.csv        # per-book metadata (title, author, publisher, pub_year, isbn, country) for the 133 purchased books; 126 of them contribute works to the filtered corpus [R]
 ├── chroma_db_solar/                 # Solar embedding DB (5 conditions × 2,558 works) [W] (regenerable via 05_build_db_solar.py)
 ├── chroma_db_e5/                    # multilingual-E5 embedding DB            [W] (regenerable via 06_build_db_e5.py)
 ├── results/                         # retrieval + judge + statistical analyses [R]
-└── human_annotation_3sys/           # 3-system blind human annotation (900 judgments + 90 duplicates) [R]
+├── human_annotation_3sys/           # 3-system blind human annotation (900 judgments + 90 duplicates) [R]
+└── human_tag_validation/            # author's labels for 60 works (tags, schema fit, summary fidelity) + summary stats [R]
 ```
 
 ## Pipeline Scripts
@@ -44,7 +45,7 @@ narrative_retrieval_benchmark/
 **`01_tag_base.py`** — Tag worldview / narrative / emotion / one-line summary
 - Model: `solar-pro2`, temperature=0.3
 - Closed vocabularies: 2 worldview, 6 narrative types (≤2 per work), 10 emotions (≤2 per work)
-- One-line summary: ≤20 Korean characters
+- One-line summary: the prompt asks for ≤20 Korean characters; realized lengths in `data/public/data_public.csv` are mean 20, max 44 (40% exceed 20)
 - Output: `data/processed/data_tagged.csv`
 
 **`02_tag_giseungjeongyeol.py`** — Tag 4-part East Asian structure (기/승/전/결)
@@ -104,7 +105,7 @@ All three systems use pure cosine similarity (or BM25 score) — no hybrid weigh
 - Single-turn JSON evaluation (1–10 integer score + one-sentence reasoning + confidence label)
 - Input: a retrieval results file; output: a judge results file
 - Per run: 91 queries × 5 conditions × top-3 = 1,365 pairs per system
-- Across all three systems: **4,095 calls total; 4,069 valid judgments** (Solar 1,357 / mE5 1,361 / BM25 1,351). The 26 missing pairs (8 / 4 / 14) reflect queries where the retriever returned fewer than three candidates; zero judge API calls failed.
+- Across all three systems: **4,095 calls total; 4,069 valid judgments** (Solar 1,357 / mE5 1,361 / BM25 1,351). The 26 missing pairs (8 / 4 / 14) are judge API rate-limit failures (HTTP 429), recorded verbatim in each judge file's `failures` array; every retriever returned three candidates in every (query, condition) cell, and no query is lost (each affected cell keeps two of its three judgments).
 
 The judge is run three times — once for each retrieval system — with a distinct `--tag` so the outputs land in separate files:
 
@@ -221,6 +222,37 @@ Regenerates the D/E stage annotations with a second, non-Solar summarizer (Qwen2
 **`29_analyze_nonsolar.py`** — Paired contrasts (E–D per summarizer, difference-in-differences, summarizer main effects), TOST equivalence, summarizer-swap top-3 overlap, tag-match P@3
 - Statistical analysis and manipulation checks run end-to-end from the released `results/` files + `data/public/data_public.csv`; only the summary-length statistics require the withheld summary files
 
+### Stage 11: Label-Removed Prose Control (Appendix I)
+
+Tests whether the mE5 advantage of the stage-labeled conditions over the flat summary comes from the stage labels and segmentation or from the content of the stage summaries. Builds two further conditions from the same stage summaries with the labels removed and the stages joined as one paragraph (D′, E′), re-embeds C, D, D′, E, E′ with mE5 and searches with exact cosine, judges the top-3, and runs five pre-specified paired contrasts.
+
+**`31_label_control_retrieve.py`** — Field construction and exact-cosine mE5 retrieval for the five conditions (requires the withheld stage/flat summaries)
+- Output: `results/retrieval_label_ablation_20260916.json`
+
+**`32_label_control_judge.py`** — Claude judgments on top-3 with the Appendix E prompt; (query, document) pairs already judged in the mE5-family judge files are reused
+- Output: `results/judge_label_ablation_20260916.json`
+
+**`33_label_control_analyze.py`** — Five pre-specified contrasts (judge score primary, tag-match P@3 secondary), Holm m=5, bootstrap CIs, plus uncorrected sanity contrasts
+- Runs from released files. Output: `results/analysis_label_control_20260916.txt`
+
+**`34_content_overlap.py`** — Lexical overlap between the flat summary and the label-stripped stage prose (character n-gram TF-IDF cosine with a permutation baseline; word-form Jaccard and coverage as lower bounds) — requires the withheld summaries; output `results/content_overlap_20260916.txt`
+
+### Stage 12: Judge-Rendering Sensitivity (Appendix J)
+
+Re-judges the released top-3 pairs of the main analysis under two alternative candidate renderings with the same model, prompt, scale, and criteria: tags-only (title, author, tags; one-line summary removed) and full-text (title, author, complete work; no summary or tags). Scores are condition-invariant within each rendering.
+
+**`35_judge_rendering.py`** — Re-judging under `--variant tags_only|full_text` (full-text requires the withheld texts); e.g. `python src/35_judge_rendering.py --variant tags_only --workers 3`. Released outputs contain scores and confidence labels; the judge's rationale sentences are withheld because for the full-text rendering they paraphrase the works
+- Output: `results/judge_rendering_<variant>_20260916.json`
+
+**`36_analyze_rendering.py`** (`python src/36_analyze_rendering.py tags_only|full_text`) — Six Table 2 contrasts under each rendering against the original rendering (released judgments averaged per (query, document) pair, restricted to pairs judged under both), Holm over all 10 pairwise contrasts, bootstrap CIs, and the per-query attenuation test (difference-in-differences, Holm m=6)
+- Runs from released files. Output: `results/analysis_rendering_<variant>_20260916.txt/json`
+
+### Stage 13: Query-Subgroup Re-analysis and Human Tag Validation (Appendices K, L)
+
+**`37_query_subgroup.py`** — Schema and structure contrasts within two pre-specified query subsets defined by benchmark fields (narrative-driven category; narrative-type specified) plus one exploratory label-subset cut; descriptive, no multiplicity correction across subsets. Runs from released files. Output: `results/query_subgroup_20260916.*`
+
+**`38_tag_validation_stats.py`** — Agreement between the author's tags for 60 stratified works (`human_tag_validation/author_labels_60.csv`) and the model tags, tag-match flip rate over the 91 queries, schema-fit and stage-fidelity ratings, and the count of stage summaries stating an event absent from the work. Runs from released files.
+
 ## Running the Pipeline
 
 ```bash
@@ -258,12 +290,14 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 
 | Path | Description |
 |---|---|
-| `src/` | All 31 pipeline scripts |
+| `src/` | All 39 pipeline scripts |
+| `human_tag_validation/author_labels_60.csv`, `stats_author60.txt` | The author's labels for 60 stratified works (tags, schema-fit, fidelity, factual-error flags) and the derived statistics (Appendix L); no text |
+| `results/*_20260916.*` | Stage 11–13 outputs: label-control retrieval and judgments, rendering-sensitivity judgments (scores only) and analyses, query-subgroup results |
 | `benchmark/benchmark_main_100.json` | GPT-4o first-pass 100 queries |
 | `benchmark/benchmark_main_final.json` | Filtered 91 queries used in all experiments |
 | `benchmark/README.md` | Filtering rationale + removed-ID list |
 | `data/public/data_public.csv` | Per-work metadata, tags, and one-line summary for all 2,558 filtered works. **Full text column omitted.** |
-| `data/book_list_summary.csv` | Per-book metadata (title, author, publisher, publication year, ISBN, country) for the 133 source books the corpus was drawn from. Released as a reproducibility aid in lieu of full text. |
+| `data/book_list_summary.csv` | Per-book metadata (title, author, publisher, publication year, ISBN, country) for all 133 purchased books (126 of which contribute works to the filtered corpus; the length filter removes every work of the other seven). Released as a reproducibility aid in lieu of full text. |
 | `results/retrieval_full_n91_pure_*.json`, `retrieval_e5_n91_*.json`, `retrieval_bm25_n91_*.json` | Top-10 first-stage retrieval results per (query, condition) pair for Solar / mE5 / BM25 respectively |
 | `results/retrieval_{solar,e5,bm25}_reranked_*.json` | Top-3 reranked results from `dragonkue/bge-reranker-v2-m3-ko` (Appendix G) |
 | `results/judge_judge_full_n91{,_e5,_bm25}_*.json` | Claude relevance judgments on first-stage top-3 (4,069 valid scores total) |
@@ -297,6 +331,7 @@ External users cannot re-run Stages 1–4 (corpus preparation, tagging, embeddin
 - **Stage 7 (`13_final_analysis.py`)** — reads `results/retrieval_*.json` + `results/judge_*.json` and produces the main statistical tables in the paper (Tables 1, 2). No raw text needed.
 - **Appendix F human validation (`12_human_annotation_3sys.py --analyze`)** — reads `human_annotation_3sys/annotations.json` + `results/judge_*.json` and reproduces the per-system intra-annotator correlations, judge–human Pearson/Spearman correlations, and the Appendix F table (Table 6).
 - **Appendix G rerank robustness analysis (`16_reranker_analysis.py`)** — reads `results/judge_reranked_*.json` + `results/judge_judge_full_n91*.json` and reproduces the Appendix G Table 7 numbers.
+- **Appendices I–L (`33_label_control_analyze.py`, `36_analyze_rendering.py`, `37_query_subgroup.py`, `38_tag_validation_stats.py`)** — read the released `results/*_20260916.*` files, `data/public/data_public.csv`, and `human_tag_validation/author_labels_60.csv` and reproduce every table and statistic in those appendices. Regenerating the label-control index, the content-overlap statistics, or the full-text judgments would require the withheld texts.
 - **Stage 6 judge re-run (`11_llm_judge.py`)** — if you want to re-judge with a different Claude version, you can do so from the released `results/retrieval_*.json` and `data/public/data_public.csv` (the judge sees only title/author/summary/tags, not full text).
 - **Stage 9 analysis (`22_analyze_stage_level.py`)** — reads `results/retrieval_stagelevel_me5_*.json` + `results/judge_stagelevel_me5_*.json` + `data/public/data_public.csv` and reproduces the stage-level contrast table. No raw text needed.
 - **Open-judge replication (`23_open_judge_qwen.py` + `24_analyze_open_judge.py`)** — runs entirely from the released `human_annotation_3sys/` and `results/` files with an open-weight model; external users can reproduce the judge-validity check without any API key.

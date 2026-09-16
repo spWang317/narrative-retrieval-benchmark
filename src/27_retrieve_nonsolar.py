@@ -5,7 +5,7 @@
 Field construction mirrors repo/src/06_build_db_e5.py exactly:
   passage: {한줄요약}\n{stage}: {val}...   (one-line prefix fixed to Solar output)
 Conditions: D_solar / E_solar / D_qwen / E_qwen over the same stage-complete
-corpus (2,556 works); queries embedded with the "query: " prefix; cosine similarity.
+corpus (2,556 stage-complete works; 2,550 pass validation under both summarizers and are indexed); queries embedded with the "query: " prefix; cosine similarity.
 
 Output: retrieval_nonsolar.json (same schema family as repo/results retrieval files)
 """

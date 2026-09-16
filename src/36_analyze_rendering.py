@@ -1,0 +1,84 @@
+# -*- coding: utf-8 -*-
+"""Compare condition contrasts under alternative judge renderings (tags-only, full-text) against the original rendering (R1).
+- Holm family: all 10 pairwise contrasts within system x rendering (m=10, matching Table 2); the six Table-2 contrasts are displayed.
+- Decision statistic: paired t; Wilcoxon reported descriptively. Bootstrap 95% CI of d_z (10,000 resamples, seed 42 per contrast).
+- Fair comparison: R1 and the variant are restricted to the (query, document) pairs judged under both.
+- Original-rendering column (R1 in variable names): released judgments collapsed to one score per (query, document) pair by averaging the per-condition judgments.
+- Attenuation test: per-query difference-in-differences (variant contrast minus R1 contrast), one-sample t, Holm m=6 within system.
+"""
+import json, argparse
+from pathlib import Path
+from collections import defaultdict
+import numpy as np
+from scipy import stats
+REPO = Path(__file__).resolve().parents[1]; HERE = REPO / "results"
+RET = {"solar": "retrieval_full_n91_pure_20260429_175845.json", "e5": "retrieval_e5_n91_20260429_175903.json", "bm25": "retrieval_bm25_n91_20260429_175910.json"}
+J1 = {"solar": "judge_judge_full_n91_20260429_183152.json", "e5": "judge_judge_full_n91_e5_20260429_190036.json", "bm25": "judge_judge_full_n91_bm25_20260429_192644.json"}
+FAM10 = [("B", "A"), ("C", "A"), ("D", "A"), ("E", "A"), ("C", "B"), ("D", "B"), ("E", "B"), ("D", "C"), ("E", "C"), ("E", "D")]
+SHOW = [("E", "D"), ("E", "C"), ("D", "C"), ("B", "A"), ("C", "A"), ("C", "B")]
+def holm(ps):
+    o = np.argsort(ps); m = len(ps); adj = [0] * m; run = 0
+    for k, i in enumerate(o): run = max(run, ps[i] * (m - k)); adj[i] = min(run, 1.0)
+    return adj
+def load_ret(sysname): return json.loads((REPO / "results" / RET[sysname]).read_text(encoding="utf-8"))
+def universe(ret, qfilter):
+    return {f"{q['query_id']}|{d}" for q in ret["results"] if not qfilter or q["query_id"] in qfilter for res in q["condition_results"].values() for d in res["top10_ids"][:3]}
+def per_query_from_pairs(ret, pairscores, qfilter=None):
+    out = defaultdict(dict); missing = 0
+    for q in ret["results"]:
+        if qfilter and q["query_id"] not in qfilter: continue
+        for c, res in q["condition_results"].items():
+            sc = [pairscores.get(f"{q['query_id']}|{d}") for d in res["top10_ids"][:3]]; missing += sum(s is None for s in sc); sc = [s for s in sc if s is not None]
+            if sc: out[c][q["query_id"]] = float(np.mean(sc))
+    return out, missing
+def r1_pairs(sysname):
+    acc = defaultdict(list)
+    for j in json.loads((REPO / "results" / J1[sysname]).read_text(encoding="utf-8"))["judgments"]:
+        if j.get("ok"): acc[f"{j['query_id']}|{j['doc_id']}"].append(j["score"])
+    return {k: float(np.mean(v)) for k, v in acc.items()}
+def dz(diff): sd = diff.std(ddof=1); return diff.mean() / sd if sd > 0 else float("nan")
+def boot_ci(diff, n=10000, seed=42):
+    rng = np.random.default_rng(seed); idx = rng.integers(0, len(diff), (n, len(diff))); b = diff[idx]; sd = b.std(axis=1, ddof=1); sd[sd == 0] = np.nan
+    return np.nanpercentile(b.mean(axis=1) / sd, [2.5, 97.5])
+def contrasts(per):
+    assert all(c in per and per[c] for c in "ABCDE"), "a condition has no judged queries"
+    qs_all = sorted(set.intersection(*[set(per[c]) for c in "ABCDE"])); res = {}
+    for a, b in FAM10:
+        da = np.array([per[a][q] for q in qs_all]); db = np.array([per[b][q] for q in qs_all]); diff = da - db
+        p = stats.ttest_rel(da, db).pvalue if len(qs_all) > 1 else 1.0; pw = stats.wilcoxon(diff).pvalue if np.any(diff != 0) else 1.0
+        res[(a, b)] = {"n": len(qs_all), "delta": diff.mean(), "d": dz(diff), "p_t": p, "p_w": pw, "diff": diff}
+    adj = holm([res[k]["p_t"] for k in FAM10])
+    for k, ph in zip(FAM10, adj): res[k]["p_holm10"] = ph; res[k]["ci"] = boot_ci(res[k]["diff"])
+    return res, qs_all
+def fmt(r): return f"n={r['n']:2d} Δ={r['delta']:+.3f} d={r['d']:+.3f} [{r['ci'][0]:+.2f},{r['ci'][1]:+.2f}] p_t={r['p_t']:.4f} p_holm10={r['p_holm10']:.4f} p_w={r['p_w']:.4f}"
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("variant"); ap.add_argument("--subsample20", action="store_true"); a = ap.parse_args()
+    variant, sub = a.variant, a.subsample20; tag = f"{variant}{'_sub20' if sub else ''}"
+    vp_all = json.loads((HERE / f"judge_rendering_{tag}_20260916.json").read_text(encoding="utf-8"))["pairs"]
+    vp = {k: v["score"] for k, v in vp_all.items() if v.get("ok")}; nfail = sum(1 for v in vp_all.values() if not v.get("ok"))
+    qfilter = {k.split("|")[0] for k in vp_all} if sub else None
+    out = {"variant": variant, "subsample20": sub, "n_pairs_ok": len(vp), "n_pairs_failed": nfail, "systems": {}}
+    lines = [f"rendering sensitivity — variant {variant}{' (20-query subsample)' if sub else ''}, ok pairs {len(vp)}, failed pairs {nfail}",
+             "Holm m=10 (all pairwise, within system x rendering); decision statistic paired t; CI = bootstrap 95% of d_z; R1 = released judgments averaged per (query, doc) pair; DiD Holm m=6 within system"]
+    for s in RET:
+        ret = load_ret(s); univ = universe(ret, qfilter); r1 = r1_pairs(s); r1u, vpu = set(r1) & univ, set(vp) & univ; common = r1u & vpu
+        pr1, m1 = per_query_from_pairs(ret, {k: r1[k] for k in common}, qfilter); prv, _ = per_query_from_pairs(ret, {k: vp[k] for k in common}, qfilter)
+        c1, q1 = contrasts(pr1); c2, q2 = contrasts(prv); assert q1 == q2, f"{s}: query sets differ; DiD would be misaligned"
+        lines.append(f"\n=== {s}  (top-3 pair universe {len(univ)}; judged in both {len(common)}; R1-only {len(r1u - vpu)}, variant-only {len(vpu - r1u)}, neither {len(univ - r1u - vpu)}; missing slots (both) {m1}; queries {len(q1)})")
+        lines.append("condition means R1 -> variant (queries with all five conditions): " + ", ".join(f"{c}: {np.mean([pr1[c][q] for q in q1]):.2f}->{np.mean([prv[c][q] for q in q1]):.2f}" for c in "ABCDE"))
+        lines.append("--- R1 original rendering (same queries, pair-averaged)"); lines += [f"  {a_}-{b_} " + fmt(c1[(a_, b_)]) for a_, b_ in SHOW]
+        lines.append(f"--- variant {variant}"); lines += [f"  {a_}-{b_} " + fmt(c2[(a_, b_)]) for a_, b_ in SHOW]
+        lines.append("--- attenuation test: DiD = (variant a-b) - (R1 a-b) per query; one-sample t; Holm m=6 within system; SD ratio of paired diffs (variant/R1)")
+        did = {}; dd_all = {}
+        for a_, b_ in SHOW:
+            dd = c2[(a_, b_)]["diff"] - c1[(a_, b_)]["diff"]; dd_all[(a_, b_)] = dd
+            sd1 = c1[(a_, b_)]["diff"].std(ddof=1); sd2 = c2[(a_, b_)]["diff"].std(ddof=1)
+            did[f"{a_}-{b_}"] = {"did_mean": float(dd.mean()), "did_d": dz(dd), "p": float(stats.ttest_1samp(dd, 0).pvalue) if len(dd) > 1 else 1.0, "sd_ratio": (sd2 / sd1) if sd1 > 0 else None}
+        ph6 = holm([did[f"{a_}-{b_}"]["p"] for a_, b_ in SHOW])
+        for (a_, b_), ph in zip(SHOW, ph6):
+            r = did[f"{a_}-{b_}"]; r["p_holm6"] = ph; sr = r["sd_ratio"]
+            lines.append(f"  {a_}-{b_} DiD={r['did_mean']:+.3f} d={r['did_d']:+.3f} p={r['p']:.4f} p_holm6={ph:.4f} | SD ratio " + ("n/a" if sr is None else f"{sr:.2f}"))
+        clean = lambda c: {f"{a_}-{b_}": {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in c[(a_, b_)].items() if k != "diff"} for a_, b_ in FAM10}
+        out["systems"][s] = {"universe": len(univ), "common_pairs": len(common), "r1_only": len(r1u - vpu), "variant_only": len(vpu - r1u), "neither": len(univ - r1u - vpu), "R1": clean(c1), variant: clean(c2), "DiD": did}
+    txt = "\n".join(lines); (HERE / f"analysis_rendering_{tag}_20260916.txt").write_text(txt, encoding="utf-8"); (HERE / f"analysis_rendering_{tag}_20260916.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"); print(txt)
+if __name__ == "__main__": main()

@@ -33,7 +33,9 @@ def per_query_means(judge_file):
 
 
 def tag_match_p3(retrieval, meta):
-    """Paper's tag-match P@3: worldview exact + >=1 shared narrative + >=1 shared emotion."""
+    """Paper's tag-match P@3: a document matches iff it agrees on every dimension the query specifies
+    (worldview exact; >=1 shared narrative-type label and >=1 shared emotion label where specified;
+    unspecified dimensions pass)."""
     out = defaultdict(list)
     for q in retrieval["results"]:
         exp = q.get("expected") or {}

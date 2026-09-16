@@ -76,7 +76,7 @@ def parse_doc_tags(cand):
 
 
 def check_match(expected, doc_tags):
-    """Three-axis tag-match (worldview exact, emotion / narrative >=1 overlap)."""
+    """Tag-match over the dimensions the query specifies (worldview exact; emotion / narrative >=1 overlap where specified; unspecified dimensions pass)."""
     result = {}
     if expected.get("정서"):
         wanted = set(expected["정서"].get("include_any", []))
