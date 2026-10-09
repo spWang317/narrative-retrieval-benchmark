@@ -8,7 +8,7 @@ The statistical tables in the paper are recomputed from the released files alone
 
 ```bash
 pip install -r requirements.txt
-python src/13_final_analysis.py                  # main paired tests (Tables 1-2)
+python src/13_final_analysis.py                  # main paired tests (Appendix Table 8; P@3 levels in Table 11)
 python src/33_label_control_analyze.py           # label-removed control (Appendix I)
 python src/36_analyze_rendering.py full_text     # judge-rendering sensitivity (Appendix J)
 python src/36_analyze_rendering.py tags_only
@@ -261,12 +261,12 @@ Re-judges the released top-3 pairs of the main analysis under two alternative ca
 **`35_judge_rendering.py`** — Re-judging under `--variant tags_only|full_text` (full-text requires the withheld texts); e.g. `python src/35_judge_rendering.py --variant tags_only --workers 3`. Released outputs contain scores and confidence labels; the judge's rationale sentences are withheld because for the full-text rendering they paraphrase the works
 - Output: `results/judge_rendering_<variant>_20260916.json`
 
-**`36_analyze_rendering.py`** (`python src/36_analyze_rendering.py tags_only|full_text`) — Six Table 2 contrasts under each rendering against the original rendering (released judgments averaged per (query, document) pair, restricted to pairs judged under both), Holm over all 10 pairwise contrasts, bootstrap CIs, and the per-query attenuation test (difference-in-differences, Holm m=6)
+**`36_analyze_rendering.py`** (`python src/36_analyze_rendering.py tags_only|full_text`) — Six contrasts of Appendix Table 8 under each rendering against the summary-card rendering (Table 1 in the paper) (released judgments averaged per (query, document) pair, restricted to pairs judged under both), Holm over all 10 pairwise contrasts, bootstrap CIs, and the per-query attenuation test (difference-in-differences, Holm m=6)
 - Runs from released files. Output: `results/analysis_rendering_<variant>_20260916.txt/json`
 
 ### Stage 13: Query-Subgroup Re-analysis and Human Tag Validation (Appendices K, L)
 
-**`37_query_subgroup.py`** — Schema and structure contrasts within two pre-specified query subsets defined by benchmark fields (narrative-driven category; narrative-type specified) plus one exploratory label-subset cut; descriptive, no multiplicity correction across subsets. Runs from released files. Output: `results/query_subgroup_20260916.*`
+**`37_query_subgroup.py`** — Schema and structure contrasts within two query subsets defined by benchmark fields (narrative-driven category; narrative-type specified) plus one exploratory label-subset cut; descriptive, no multiplicity correction across subsets. Runs from released files. Output: `results/query_subgroup_20260916.*`
 
 **`38_tag_validation_stats.py`** — Agreement between the author's tags for 60 stratified works (`human_tag_validation/author_labels_60.csv`) and the model tags, tag-match flip rate over the 91 queries, schema-fit and stage-fidelity ratings, and the count of stage summaries stating an event absent from the work. Runs from released files. Output: `human_tag_validation/stats_author60.txt`
 
@@ -365,7 +365,7 @@ See `requirements.txt`. Key packages: `openai`, `anthropic`, `chromadb`, `senten
 
 External users cannot re-run Stages 1–4 (corpus preparation, tagging, embedding index construction, benchmark generation) because those stages require the raw source text that is not released. However, the following **are** reproducible end-to-end from the released files alone:
 
-- **Stage 7 (`13_final_analysis.py`)** — reads `results/retrieval_*.json` + `results/judge_*.json` and produces the main statistical tables in the paper (Tables 1, 2). No raw text needed.
+- **Stage 7 (`13_final_analysis.py`)** — reads `results/retrieval_*.json` + `results/judge_*.json` and produces the summary-card paired tests (Appendix Table 8) and the P@3 levels (released rows of Table 11). No raw text needed.
 - **Appendix F human validation (`12_human_annotation_3sys.py --analyze`)** — reads `human_annotation_3sys/annotations.json` + `results/judge_*.json` and reproduces the per-system intra-annotator correlations, judge–human Pearson/Spearman correlations, and the Appendix F table (Table 6).
 - **Appendix G rerank robustness analysis (`16_reranker_analysis.py`)** — reads `results/judge_reranked_*.json` + `results/judge_judge_full_n91*.json` and reproduces the Appendix G Table 7 numbers.
 - **Appendix M (`41_merge_qwen_tags.py`, `42_tagmatch_qwen.py`, `36_analyze_rendering.py qwen_tags`)** — read `results/qwen_tags_raw_20260917.jsonl`, `results/judge_rendering_qwen_tags_20260917.json`, the released retrieval and judge files, `data/public/data_public.csv`, and `human_tag_validation/author_labels_60.csv`, and reproduce every table and statistic in that appendix; the re-extraction itself (`40`) needs the withheld texts and a GPU, and the re-judging (`43`) needs an API key.

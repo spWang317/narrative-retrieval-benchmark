@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Compare condition contrasts under alternative judge renderings (tags-only, full-text) against the original rendering (R1).
-- Holm family: all 10 pairwise contrasts within system x rendering (m=10, matching Table 2); the six Table-2 contrasts are displayed.
+- Holm family: all 10 pairwise contrasts within system x rendering (m=10, matching Appendix Table 8); the six displayed contrasts form Table 1 of the paper.
 - Decision statistic: paired t; Wilcoxon reported descriptively. Bootstrap 95% CI of d_z (10,000 resamples, seed 42 per contrast).
 - Fair comparison: R1 and the variant are restricted to the (query, document) pairs judged under both.
 - Original-rendering column (R1 in variable names): released judgments collapsed to one score per (query, document) pair by averaging the per-condition judgments.

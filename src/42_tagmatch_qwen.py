@@ -99,7 +99,7 @@ def main():
             tot += 1; flip += (sm != qm); s_true += sm; q_true += qm
     out["flip"] = {"flips": flip, "total": tot, "rate": flip / tot, "solar_true": s_true, "qwen_true": q_true, "random_baseline_solar": s_true / tot, "random_baseline_qwen": q_true / tot}
     lines.append(f"tag-match flips over 91 queries x {len(all_ids)} works: {flip}/{tot} = {flip / tot:.3f} (solar-true {s_true}, qwen-true {q_true})")
-    lines.append(f"random-tag baseline (expected P@3 of a random work; Table 1 Random row): solar {s_true / tot:.3f} -> qwen {q_true / tot:.3f}")
+    lines.append(f"random-tag baseline (expected P@3 of a random work; Table 11 Random row): solar {s_true / tot:.3f} -> qwen {q_true / tot:.3f}")
     for s in RET:
         ret = json.loads((REPO / "results" / RET[s]).read_text(encoding="utf-8"))
         for lab, tags in [("qwen", qwen), ("solar", solar)]:

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Pre-specified query-subgroup re-analysis of the schema and structure contrasts.
-Two pre-specified file-defined cuts (primary) + one exploratory label-subset cut (sensitivity only):
+"""Query-subgroup re-analysis of the schema and structure contrasts.
+Two file-defined cuts (primary) + one exploratory label-subset cut (sensitivity only):
   (a) benchmark `category` == '서사'  (narrative-driven queries)
   (b) benchmark `expected.서사형` specified (queries that constrain narrative type)
 Contrasts: E-D (primary), D-C, E-C on judge score (paired t, Wilcoxon, d) per system; P@3 secondary.
 Subset tests are descriptive: no multiple-comparison correction is applied across subsets or contrasts, and the
-exploratory cut is not part of the pre-specified family. Inputs: released files only."""
+exploratory cut is not part of the primary family. Inputs: released files only."""
 import json
 from pathlib import Path
 from collections import defaultdict
@@ -18,7 +18,7 @@ b = json.loads((REPO / "benchmark" / "benchmark_main_final.json").read_text(enco
 cuts = {"all": [q["id"] for q in qs],
         "cat_narrative": [q["id"] for q in qs if q.get("category") == "서사"],
         "narrtype_specified": [q["id"] for q in qs if (q.get("expected") or {}).get("서사형")],
-        # exploratory cut (not pre-specified)
+        # exploratory cut (not in the primary family)
         "exploratory_structure_adjacent": [q["id"] for q in qs if set((((q.get("expected") or {}).get("서사형") or {}).get("include_any")) or []) & {"회상", "깨달음", "균열"}]}
 raw = pd.read_csv(REPO / "data" / "public" / "data_public.csv"); raw["doc_id"] = raw["isbn"].astype(str) + "_" + raw["order"].astype(str); meta = raw.set_index("doc_id")
 def per_query(sysname):

@@ -320,7 +320,7 @@ def gen_pilot(outpath):
 
 
 def gen_full_main(outpath):
-    """100개를 25개씩 4번 나눠 생성 (메타 강제 포함)"""
+    """Generate the 100 main queries in four batches of 25, each with enforced metadata quotas."""
     
     BATCH_SPECS = [
         # id_start, count, spec_dist, cat_dist, world_dist
