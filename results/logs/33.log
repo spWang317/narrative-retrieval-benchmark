@@ -1,0 +1,40 @@
+files: retrieval results/retrieval_label_ablation_2518_20261010_235626.json | judge results/judge_label_ablation_2518_20261011_014757.json -> results/analysis_label_control_2518.txt
+label ablation (mE5 exact cosine) — n_docs 2518, fallback {'D': 0, 'E': 0, 'C': 0}, sanity top-3 overlap with the main-analysis index — C 2.99/3, D_lab 2.91/3, E_lab 2.93/3; works outside the analysis corpus 40
+
+=== tag-match P@3
+  C        0.297
+  D_lab    0.355
+  D_prose  0.344
+  E_lab    0.311
+  E_prose  0.330
+
+=== judge score means
+  C        6.051
+  D_lab    6.751
+  D_prose  6.425
+  E_lab    6.436
+  E_prose  6.469
+
+=== pre-specified contrasts (Holm m=5) — judge
+  D_lab   -D_prose  n=91 Δ=+0.326 d=+0.333 [+0.14,+0.53] p_t=0.0021 p_holm=0.0083 p_w=0.0028
+  E_lab   -E_prose  n=91 Δ=-0.033 d=-0.044 [-0.25,+0.16] p_t=0.6755 p_holm=1.0000 p_w=0.5430
+  D_prose -C        n=91 Δ=+0.374 d=+0.332 [+0.13,+0.54] p_t=0.0021 p_holm=0.0083 p_w=0.0034
+  E_prose -C        n=91 Δ=+0.418 d=+0.351 [+0.15,+0.56] p_t=0.0012 p_holm=0.0060 p_w=0.0009
+  E_prose -D_prose  n=91 Δ=+0.044 d=+0.043 [-0.16,+0.26] p_t=0.6826 p_holm=1.0000 p_w=0.5806
+
+=== pre-specified contrasts (Holm m=5) — P@3
+  D_lab   -D_prose  n=91 Δ=+0.011 d=+0.060 [-0.14,+0.27] p_t=0.5666 p_holm=1.0000 p_w=0.6737
+  E_lab   -E_prose  n=91 Δ=-0.018 d=-0.086 [-0.32,+0.12] p_t=0.4141 p_holm=1.0000 p_w=0.4352
+  D_prose -C        n=91 Δ=+0.048 d=+0.183 [-0.03,+0.41] p_t=0.0851 p_holm=0.4255 p_w=0.0550
+  E_prose -C        n=91 Δ=+0.033 d=+0.130 [-0.08,+0.36] p_t=0.2182 p_holm=0.8730 p_w=0.1648
+  E_prose -D_prose  n=91 Δ=-0.015 d=-0.052 [-0.25,+0.16] p_t=0.6197 p_holm=1.0000 p_w=0.4711
+
+=== sanity contrasts (uncorrected) — judge
+  D_lab   -C        n=91 Δ=+0.700 d=+0.553 [+0.33,+0.82] p_t=0.0000 p_w=0.0000
+  E_lab   -C        n=91 Δ=+0.385 d=+0.304 [+0.10,+0.52] p_t=0.0046 p_w=0.0060
+  E_lab   -D_lab    n=91 Δ=-0.315 d=-0.294 [-0.54,-0.08] p_t=0.0062 p_w=0.0010
+
+=== sanity contrasts (uncorrected) — P@3
+  D_lab   -C        n=91 Δ=+0.059 d=+0.248 [+0.05,+0.46] p_t=0.0201 p_w=0.0153
+  E_lab   -C        n=91 Δ=+0.015 d=+0.060 [-0.14,+0.27] p_t=0.5666 p_w=0.4494
+  E_lab   -D_lab    n=91 Δ=-0.044 d=-0.197 [-0.41,+0.00] p_t=0.0637 p_w=0.0725

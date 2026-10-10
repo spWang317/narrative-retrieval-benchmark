@@ -29,4 +29,4 @@ lines = [f"n works {len(ids)}", f"char1-4 TF-IDF cosine: C-D {cd.mean():.3f} (sd
          f"content-token Jaccard is a lower bound (eojeol tokens, no morphological analysis); 2-char stem-truncated Jaccard: C-D {jac_stem(C, D):.3f} | C-E {jac_stem(C, E):.3f} | D-E {jac_stem(D, E):.3f}",
          f"content-token Jaccard: C-D {jac(C, D):.3f} | C-E {jac(C, E):.3f} | D-E {jac(D, E):.3f}", f"coverage of C tokens in D {cov(C, D):.3f} | in E {cov(C, E):.3f}; coverage of D tokens in C {cov(D, C):.3f}",
          f"mean chars: C {np.mean([len(x) for x in C]):.0f} D-stages {np.mean([len(x) for x in D]):.0f} E-stages {np.mean([len(x) for x in E]):.0f}"]
-(HERE / "content_overlap_20260916.txt").write_text("\n".join(lines), encoding="utf-8"); print("\n".join(lines))
+(HERE / "content_overlap_20261011.txt").write_text("\n".join(lines), encoding="utf-8"); print("\n".join(lines))

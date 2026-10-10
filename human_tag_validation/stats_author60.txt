@@ -5,7 +5,11 @@ narrative: any-overlap 0.517 | Jaccard 0.414 | per-label {"관계": {"n_author":
 narrative disagreements (no shared label): 29; model -> author pairs: [('균열->깨달음', 10), ('관계->깨달음', 3), ('균열->대결', 3), ('대결->깨달음', 2), ('회상->깨달음', 1), ('관계,변화->깨달음', 1), ('관계->변화', 1), ('균열,회상->변화', 1), ('관계,대결->깨달음', 1), ('균열,회상->깨달음', 1), ('변화->대결', 1), ('관계,변화->대결,회상', 1), ('깨달음->균열', 1), ('변화->깨달음', 1), ('균열->관계', 1)]
 emotion: any-overlap 0.717 | Jaccard 0.375 | per-label {"고독": {"n_author": 14, "n_model": 14, "precision": 0.42857142857142855, "recall": 0.42857142857142855}, "그리움": {"n_author": 9, "n_model": 5, "precision": 0.8, "recall": 0.4444444444444444}, "무기력": {"n_author": 10, "n_model": 4, "precision": 0.5, "recall": 0.2}, "분노": {"n_author": 8, "n_model": 13, "precision": 0.6153846153846154, "recall": 1.0}, "불안": {"n_author": 12, "n_model": 13, "precision": 0.46153846153846156, "recall": 0.5}, "상실": {"n_author": 14, "n_model": 21, "precision": 0.5714285714285714, "recall": 0.8571428571428571}, "설렘": {"n_author": 3, "n_model": 3, "precision": 0.3333333333333333, "recall": 0.3333333333333333}, "온기": {"n_author": 15, "n_model": 2, "precision": 1.0, "recall": 0.13333333333333333}, "유머": {"n_author": 17, "n_model": 7, "precision": 0.8571428571428571, "recall": 0.35294117647058826}, "평온": {"n_author": 4, "n_model": 29, "precision": 0.13793103448275862, "recall": 1.0}}
 tag-match flips over 91 queries x 60 works: 779/5460 = 0.143 (model-true 703, author-true 742)
-schema fit: mean Freytag 3.03 vs giseungjeongyeol 3.93, paired t p=0.0000; preference by rule: {'G': 46, '동등': 10, 'F': 4}
-fidelity: mean Freytag 2.98 vs giseungjeongyeol 3.33
-summaries stating an event absent from the work: {'N': 37, 'Y': 23}; Freytag 17, giseungjeongyeol 15, both 9
+schema fit: mean Freytag 2.28 (sd 0.83) vs giseungjeongyeol 3.80 (sd 0.66), paired t p=0.0000, Wilcoxon p=0.0000
+fit distribution Freytag {1: 7, 2: 35, 3: 13, 4: 4, 5: 1} | giseungjeongyeol {2: 3, 3: 11, 4: 41, 5: 5}
+preference by rule (higher fit wins, equal = tie): G 53, F 4, tie 3
+preference as chosen: G 53, F 4, tie 3; chosen = rule in 60/60
+fidelity: mean Freytag 2.27 vs giseungjeongyeol 3.22, paired t p=0.0000, Wilcoxon p=0.0000
+summaries with >=1 event absent from or contradicted by the work: Freytag 8 of 60 (13%), giseungjeongyeol 9 of 60 (15%), either 13 of 60 works (22%), both 4; 17 of 120 summaries (14%); McNemar-exact F vs G p=1.000
+event counts: total Freytag 10, giseungjeongyeol 10, all 20; per summary mean Freytag 0.17, giseungjeongyeol 0.17; max 2 / 2
 rule for the error count: a concrete event, action, or end-state absent from or contradicted by the work counts; evaluative or psychological characterizations and misplaced or reordered real events do not

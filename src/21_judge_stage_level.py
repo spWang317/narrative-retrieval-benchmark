@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Judge top-3 of the stage-level conditions with claude-sonnet-4-5, using the
-exact Appendix E prompt and the same within-system reuse rule as the reranking
-pass: (query_id, doc_id) pairs already judged in the released mE5 judge file
-are reused, not re-called.
+exact judge prompt and the same within-system reuse rule as the reranking
+pass: (query_id, doc_id) pairs already judged in the first-stage mE5 judge file
+(withheld) are reused, not re-called.
 
 Judged conditions = those entering the pre-specified contrasts (JUDGE_CONDS);
 secondary conditions can be judged later by editing JUDGE_CONDS.
@@ -11,6 +11,7 @@ Requires .env with ANTHROPIC_API_KEY. Cost guard: prints call count and
 asks for confirmation before issuing API calls.
 """
 import json
+import re
 import os
 import time
 from pathlib import Path
@@ -27,31 +28,10 @@ JUDGE_CONDS = ["D_stage@max", "E_stage@max", "D_merged4@max",
                "D_noprefix@max", "E_noprefix@max"]
 TOP_K = 3
 
-PROMPT = """다음은 한국 초단편 소설 검색 시스템의 결과입니다. 사용자 쿼리에 대해 검색된 작품이 얼마나 적합한지 평가해주세요.
-
-=== 사용자 쿼리 ===
-{query}
-
-=== 검색된 작품 ===
-제목: {title}
-작가: {author}
-한줄요약: {summary}
-정서 태그: {emotion}
-세계관: {worldview}
-서사형 태그: {narrative}
-
-=== 평가 기준 ===
-다음 세 측면을 종합해 1--10점으로 평가:
-1. 정서적 적합성 (쿼리가 요구하는 감정/분위기와 얼마나 맞는가)
-2. 주제적 관련성 (쿼리의 주제/상황과 얼마나 맞는가)
-3. 사용자 만족도 (실제 사용자가 이 작품을 받으면 만족할까)
-
-점수 가이드: 10 완벽하게 적합 / 8--9 매우 적합 / 6--7 관련 있음 / 4--5 약하게 관련 / 2--3 거의 관련 없음 / 1 전혀 관련 없음
-
-=== 출력 형식 (JSON만) ===
-{{"score": 정수 1--10, "reasoning": "한 문장 근거", "confidence": "high" | "medium" | "low"}}
-
-JSON만 출력."""
+# Prompt: loaded verbatim from src/11_llm_judge.py so that every Claude/Qwen judgment uses the identical string.
+PROMPT = (Path(__file__).resolve().parent / "11_llm_judge.py").read_text(encoding="utf-8").split('JUDGE_PROMPT = """')[1].split('"""')[0]
+assert "{query}" in PROMPT
+assert __import__("hashlib").md5(PROMPT.encode()).hexdigest() == "b316ac7391d462942cacfa5d88b74621"  # same string as 11_llm_judge.py
 
 
 def main():
@@ -59,7 +39,7 @@ def main():
     import anthropic
     client = anthropic.Anthropic()
 
-    meta = pd.read_csv(PUB).set_index(
+    meta = pd.read_csv(PUB).fillna("").set_index(  # missing tags render as empty, as in 11_llm_judge.py
         pd.read_csv(PUB, usecols=["isbn", "order"]).apply(
             lambda r: f"{r['isbn']}_{r['order']}", axis=1))
     retr_files = sorted((ROOT / "results").glob("retrieval_stagelevel_me5_*.json"))
@@ -90,24 +70,41 @@ def main():
     if input("proceed with API calls? [y/N] ").strip().lower() != "y":
         return
 
-    judgments = list(prior)
+    # Restart-safe: keep only successful rows already written for this retrieval; rows are keyed by
+    # (query, condition, rank) so a resumed run never duplicates a cell.
+    judgments = [j for j in prior if j.get("ok")]
+    written = {(j["query_id"], j["condition"], j["rank"]) for j in judgments}
     done_pairs = dict(reuse)
     for qid, qtext, cond, rank, doc_id in todo:
         key = (qid, doc_id)
+        if (qid, cond, rank) in written:
+            continue
         if key in done_pairs:
             judgments.append({"query_id": qid, "condition": cond, "rank": rank,
                               "doc_id": doc_id, "ok": True,
                               "score": done_pairs[key], "reused": True})
             continue
         m = meta.loc[doc_id]
-        msg = client.messages.create(
-            model=MODEL, max_tokens=300,
-            messages=[{"role": "user", "content": PROMPT.format(
-                query=qtext, title=m["title"], author=m["author"],
-                summary=m["one_line_summary"], emotion=m["emotion"],
-                worldview=m["worldview"], narrative=m["narrative_type"])}])
+        prompt = PROMPT.format(
+            query=qtext, title=m["title"], author=m["author"],
+            summary=m["one_line_summary"], emotion=m["emotion"],
+            worldview=m["worldview"], narrative=m["narrative_type"])
+        r, last_err = None, None
+        for attempt in range(3):
+            try:
+                msg = client.messages.create(model=MODEL, max_tokens=300,
+                                             messages=[{"role": "user", "content": prompt}])
+                txt = msg.content[0].text.strip()
+                mj = re.search(r"\{.*\}", txt, re.S)
+                r = json.loads(mj.group(0) if mj else txt)
+                int(r["score"])
+                break
+            except Exception as ex:
+                r, last_err = None, ex
+                time.sleep(2 ** attempt)
         try:
-            r = json.loads(msg.content[0].text.strip().strip("`").lstrip("json"))
+            if r is None:
+                raise last_err
             score = int(r["score"])
             judgments.append({"query_id": qid, "condition": cond, "rank": rank,
                               "doc_id": doc_id, "ok": True, "score": score,

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Input preparation for the non-Solar summarizer replication (Appendix H).
+"""Input preparation for the non-Solar summarizer replication.
 
-Selects all works with complete stage fields from BOTH schemas (2,556/2,558)
+Selects all works with complete stage fields from BOTH schemas (the count is printed at run time; the analysis
+restricts them to the analysis corpus)
 and exports Solar stage metadata plus the summarizer input. Requires the
 withheld tagged CSVs; see the Data Availability section of the README.
 

@@ -12,7 +12,7 @@ We generated 100 benchmark queries with GPT-4o (`07_gen_benchmark.py`) and manua
 | **Final benchmark** | **91** |
 
 ## Part A: Semantic duplicates removed (8)
-Queries were judged semantic duplicates when the same underlying intent was expressed through minor surface variation. For each duplicate cluster, we kept the earliest-generated member and removed the rest.
+Queries were judged semantic duplicates when the same underlying intent was expressed through minor surface variation. For each duplicate cluster, we kept one member and removed the rest.
 
 | Cluster (intent) | Kept | Removed |
 |---|---|---|

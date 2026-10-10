@@ -1,0 +1,84 @@
+corpus ids sha256 efa9e5e9ff4a68f9b4c3d35d26ac839d3cf1b583f5bb3dd362cbc6f7cf0770d7
+files: retrieval {'solar': 'retrieval_full_n91_pure_20261011_010640.json', 'e5': 'retrieval_e5_n91_20261011_010640.json', 'bm25': 'retrieval_bm25_n91_20261011_010640.json'} | corpus analysis_corpus_ids.txt
+tag re-extraction — qwen_tags_20260917.csv; sources {'qwen': 2558}
+=== tag agreement
+author-labelled works with solar_fallback tags: 0 of 60
+qwen vs solar (all)              n=2518 | worldview raw 0.959 κ 0.466 PABAK 0.917 (A {'일상': 2387, '환상': 131} / B {'일상': 2447, '환상': 71}) | narrative any 0.445 Jaccard 0.234 (both empty 0) | emotion any 0.838 Jaccard 0.439 (both empty 0)
+                                  narrative per-label (precision/recall of the candidate against the reference): {"관계": {"n_candidate": 237, "n_reference": 1091, "precision": 0.8987341772151899, "recall": 0.19523373052245646}, "균열": {"n_candidate": 551, "n_reference": 747, "precision": 0.6588021778584392, "recall": 0.4859437751004016}, "깨달음": {"n_candidate": 647, "n_reference": 118, "precision": 0.13137557959814528, "recall": 0.7203389830508474}, "대결": {"n_candidate": 1724, "n_reference": 106, "precision": 0.05974477958236659, "recall": 0.9716981132075472}, "변화": {"n_candidate": 737, "n_reference": 797, "precision": 0.4097693351424695, "recall": 0.37892095357590966}, "회상": {"n_candidate": 876, "n_reference": 96, "precision": 0.09703196347031963, "recall": 0.8854166666666666}}
+                                  emotion per-label: {"고독": {"n_candidate": 313, "n_reference": 420, "precision": 0.4792332268370607, "recall": 0.35714285714285715}, "그리움": {"n_candidate": 249, "n_reference": 173, "precision": 0.3534136546184739, "recall": 0.5086705202312138}, "무기력": {"n_candidate": 28, "n_reference": 318, "precision": 0.7142857142857143, "recall": 0.06289308176100629}, "분노": {"n_candidate": 640, "n_reference": 479, "precision": 0.5234375, "recall": 0.6993736951983298}, "불안": {"n_candidate": 1402, "n_reference": 653, "precision": 0.41512125534950073, "recall": 0.891271056661562}, "상실": {"n_candidate": 1030, "n_reference": 1106, "precision": 0.6961165048543689, "recall": 0.6482820976491862}, "설렘": {"n_candidate": 70, "n_reference": 200, "precision": 0.7142857142857143, "recall": 0.25}, "온기": {"n_candidate": 56, "n_reference": 155, "precision": 0.4642857142857143, "recall": 0.16774193548387098}, "유머": {"n_candidate": 421, "n_reference": 254, "precision": 0.33966745843230406, "recall": 0.562992125984252}, "평온": {"n_candidate": 807, "n_reference": 1052, "precision": 0.6889714993804213, "recall": 0.5285171102661597}}
+                                  full precision: worldview raw 0.958697 κ 0.465604 | narrative any 0.444797 | emotion any 0.838364
+qwen vs solar (qwen-tagged only) n=2518 | worldview raw 0.959 κ 0.466 PABAK 0.917 (A {'일상': 2387, '환상': 131} / B {'일상': 2447, '환상': 71}) | narrative any 0.445 Jaccard 0.234 (both empty 0) | emotion any 0.838 Jaccard 0.439 (both empty 0)
+                                  narrative per-label (precision/recall of the candidate against the reference): {"관계": {"n_candidate": 237, "n_reference": 1091, "precision": 0.8987341772151899, "recall": 0.19523373052245646}, "균열": {"n_candidate": 551, "n_reference": 747, "precision": 0.6588021778584392, "recall": 0.4859437751004016}, "깨달음": {"n_candidate": 647, "n_reference": 118, "precision": 0.13137557959814528, "recall": 0.7203389830508474}, "대결": {"n_candidate": 1724, "n_reference": 106, "precision": 0.05974477958236659, "recall": 0.9716981132075472}, "변화": {"n_candidate": 737, "n_reference": 797, "precision": 0.4097693351424695, "recall": 0.37892095357590966}, "회상": {"n_candidate": 876, "n_reference": 96, "precision": 0.09703196347031963, "recall": 0.8854166666666666}}
+                                  emotion per-label: {"고독": {"n_candidate": 313, "n_reference": 420, "precision": 0.4792332268370607, "recall": 0.35714285714285715}, "그리움": {"n_candidate": 249, "n_reference": 173, "precision": 0.3534136546184739, "recall": 0.5086705202312138}, "무기력": {"n_candidate": 28, "n_reference": 318, "precision": 0.7142857142857143, "recall": 0.06289308176100629}, "분노": {"n_candidate": 640, "n_reference": 479, "precision": 0.5234375, "recall": 0.6993736951983298}, "불안": {"n_candidate": 1402, "n_reference": 653, "precision": 0.41512125534950073, "recall": 0.891271056661562}, "상실": {"n_candidate": 1030, "n_reference": 1106, "precision": 0.6961165048543689, "recall": 0.6482820976491862}, "설렘": {"n_candidate": 70, "n_reference": 200, "precision": 0.7142857142857143, "recall": 0.25}, "온기": {"n_candidate": 56, "n_reference": 155, "precision": 0.4642857142857143, "recall": 0.16774193548387098}, "유머": {"n_candidate": 421, "n_reference": 254, "precision": 0.33966745843230406, "recall": 0.562992125984252}, "평온": {"n_candidate": 807, "n_reference": 1052, "precision": 0.6889714993804213, "recall": 0.5285171102661597}}
+                                  full precision: worldview raw 0.958697 κ 0.465604 | narrative any 0.444797 | emotion any 0.838364
+qwen vs author (60)              n=  60 | worldview raw 0.767 κ 0.420 PABAK 0.533 (A {'일상': 52, '환상': 8} / B {'일상': 38, '환상': 22}) | narrative any 0.617 Jaccard 0.361 (both empty 0) | emotion any 0.683 Jaccard 0.322 (both empty 0)
+                                  narrative per-label (precision/recall of the candidate against the reference): {"관계": {"n_candidate": 4, "n_reference": 9, "precision": 0.25, "recall": 0.1111111111111111}, "균열": {"n_candidate": 15, "n_reference": 7, "precision": 0.3333333333333333, "recall": 0.7142857142857143}, "깨달음": {"n_candidate": 21, "n_reference": 27, "precision": 0.5714285714285714, "recall": 0.4444444444444444}, "대결": {"n_candidate": 39, "n_reference": 10, "precision": 0.2564102564102564, "recall": 1.0}, "변화": {"n_candidate": 12, "n_reference": 6, "precision": 0.25, "recall": 0.5}, "회상": {"n_candidate": 23, "n_reference": 9, "precision": 0.391304347826087, "recall": 1.0}}
+                                  emotion per-label: {"고독": {"n_candidate": 4, "n_reference": 14, "precision": 0.75, "recall": 0.21428571428571427}, "그리움": {"n_candidate": 5, "n_reference": 9, "precision": 0.8, "recall": 0.4444444444444444}, "무기력": {"n_candidate": 0, "n_reference": 10, "precision": null, "recall": 0.0}, "분노": {"n_candidate": 16, "n_reference": 8, "precision": 0.4375, "recall": 0.875}, "불안": {"n_candidate": 32, "n_reference": 12, "precision": 0.28125, "recall": 0.75}, "상실": {"n_candidate": 27, "n_reference": 14, "precision": 0.4444444444444444, "recall": 0.8571428571428571}, "설렘": {"n_candidate": 1, "n_reference": 3, "precision": 0.0, "recall": 0.0}, "온기": {"n_candidate": 2, "n_reference": 15, "precision": 0.5, "recall": 0.06666666666666667}, "유머": {"n_candidate": 13, "n_reference": 17, "precision": 0.6153846153846154, "recall": 0.47058823529411764}, "평온": {"n_candidate": 20, "n_reference": 4, "precision": 0.15, "recall": 0.75}}
+                                  full precision: worldview raw 0.766667 κ 0.419890 | narrative any 0.616667 | emotion any 0.683333
+solar vs author (60)             n=  60 | worldview raw 0.833 κ 0.603 PABAK 0.667 (A {'일상': 48, '환상': 12} / B {'일상': 38, '환상': 22}) | narrative any 0.517 Jaccard 0.414 (both empty 0) | emotion any 0.717 Jaccard 0.375 (both empty 0)
+                                  narrative per-label (precision/recall of the candidate against the reference): {"관계": {"n_candidate": 14, "n_reference": 9, "precision": 0.5, "recall": 0.7777777777777778}, "균열": {"n_candidate": 20, "n_reference": 7, "precision": 0.2, "recall": 0.5714285714285714}, "깨달음": {"n_candidate": 8, "n_reference": 27, "precision": 0.875, "recall": 0.25925925925925924}, "대결": {"n_candidate": 8, "n_reference": 10, "precision": 0.625, "recall": 0.5}, "변화": {"n_candidate": 13, "n_reference": 6, "precision": 0.23076923076923078, "recall": 0.5}, "회상": {"n_candidate": 8, "n_reference": 9, "precision": 0.625, "recall": 0.5555555555555556}}
+                                  emotion per-label: {"고독": {"n_candidate": 14, "n_reference": 14, "precision": 0.42857142857142855, "recall": 0.42857142857142855}, "그리움": {"n_candidate": 5, "n_reference": 9, "precision": 0.8, "recall": 0.4444444444444444}, "무기력": {"n_candidate": 4, "n_reference": 10, "precision": 0.5, "recall": 0.2}, "분노": {"n_candidate": 13, "n_reference": 8, "precision": 0.6153846153846154, "recall": 1.0}, "불안": {"n_candidate": 13, "n_reference": 12, "precision": 0.46153846153846156, "recall": 0.5}, "상실": {"n_candidate": 21, "n_reference": 14, "precision": 0.5714285714285714, "recall": 0.8571428571428571}, "설렘": {"n_candidate": 3, "n_reference": 3, "precision": 0.3333333333333333, "recall": 0.3333333333333333}, "온기": {"n_candidate": 2, "n_reference": 15, "precision": 1.0, "recall": 0.13333333333333333}, "유머": {"n_candidate": 7, "n_reference": 17, "precision": 0.8571428571428571, "recall": 0.35294117647058826}, "평온": {"n_candidate": 29, "n_reference": 4, "precision": 0.13793103448275862, "recall": 1.0}}
+                                  full precision: worldview raw 0.833333 κ 0.603175 | narrative any 0.516667 | emotion any 0.716667
+McNemar (qwen vs solar agreement with the author, 60 works): {"worldview": {"qwen_only_agrees": 0, "solar_only_agrees": 4, "p_mcnemar_exact": 0.125}, "narrative_any": {"qwen_only_agrees": 12, "solar_only_agrees": 6, "p_mcnemar_exact": 0.237884521484375}, "emotion_any": {"qwen_only_agrees": 5, "solar_only_agrees": 7, "p_mcnemar_exact": 0.7744140625}}
+tag-match flips over 91 queries x 2518 works: 38234/229138 = 0.167 (solar-true 32730, qwen-true 39390)
+random-tag baseline (expected P@3 of a random work): solar 0.143 -> qwen 0.172
+
+=== solar P@3 under qwen tags (queries 91): A 0.344, B 0.414, C 0.418, D 0.370, E 0.407
+  E-D n=91 Δ=+0.037 d=+0.122 [-0.08,+0.35] p_t=0.2472 p_holm10=1.0000 p_w=0.2208
+  E-C n=91 Δ=-0.011 d=-0.037 [-0.25,+0.17] p_t=0.7239 p_holm10=1.0000 p_w=0.4736
+  D-C n=91 Δ=-0.048 d=-0.161 [-0.36,+0.04] p_t=0.1288 p_holm10=0.9019 p_w=0.0775
+  B-A n=91 Δ=+0.070 d=+0.186 [-0.02,+0.40] p_t=0.0789 p_holm10=0.6312 p_w=0.1814
+  C-A n=91 Δ=+0.073 d=+0.231 [+0.02,+0.45] p_t=0.0302 p_holm10=0.3024 p_w=0.0286
+  C-B n=91 Δ=+0.004 d=+0.011 [-0.20,+0.21] p_t=0.9172 p_holm10=1.0000 p_w=0.6828
+  D-A n=91 Δ=+0.026 d=+0.094 [-0.11,+0.30] p_t=0.3730 p_holm10=1.0000 p_w=0.4400
+  E-A n=91 Δ=+0.062 d=+0.194 [-0.01,+0.40] p_t=0.0681 p_holm10=0.6129 p_w=0.0789
+
+=== solar P@3 under solar tags (queries 91): A 0.286, B 0.403, C 0.341, D 0.333, E 0.381
+  E-D n=91 Δ=+0.048 d=+0.186 [-0.02,+0.40] p_t=0.0795 p_holm10=0.4744 p_w=0.2454
+  E-C n=91 Δ=+0.040 d=+0.144 [-0.06,+0.34] p_t=0.1738 p_holm10=0.5214 p_w=0.3930
+  D-C n=91 Δ=-0.007 d=-0.026 [-0.25,+0.17] p_t=0.8011 p_holm10=1.0000 p_w=0.6597
+  B-A n=91 Δ=+0.117 d=+0.332 [+0.13,+0.54] p_t=0.0021 p_holm10=0.0208 p_w=0.0006
+  C-A n=91 Δ=+0.055 d=+0.186 [-0.01,+0.38] p_t=0.0791 p_holm10=0.4744 p_w=0.0310
+  C-B n=91 Δ=-0.062 d=-0.206 [-0.40,-0.00] p_t=0.0522 p_holm10=0.3653 p_w=0.0394
+  D-A n=91 Δ=+0.048 d=+0.163 [-0.04,+0.36] p_t=0.1235 p_holm10=0.4940 p_w=0.0846
+  E-A n=91 Δ=+0.095 d=+0.306 [+0.11,+0.51] p_t=0.0045 p_holm10=0.0402 p_w=0.0047
+
+=== e5 P@3 under qwen tags (queries 91): A 0.286, B 0.377, C 0.366, D 0.429, E 0.359
+  E-D n=91 Δ=-0.070 d=-0.238 [-0.45,-0.04] p_t=0.0253 p_holm10=0.1773 p_w=0.0194
+  E-C n=91 Δ=-0.007 d=-0.028 [-0.24,+0.18] p_t=0.7872 p_holm10=1.0000 p_w=0.8323
+  D-C n=91 Δ=+0.062 d=+0.251 [+0.05,+0.48] p_t=0.0187 p_holm10=0.1495 p_w=0.0050
+  B-A n=91 Δ=+0.092 d=+0.266 [+0.07,+0.48] p_t=0.0129 p_holm10=0.1165 p_w=0.0116
+  C-A n=91 Δ=+0.081 d=+0.229 [+0.03,+0.43] p_t=0.0318 p_holm10=0.1910 p_w=0.0466
+  C-B n=91 Δ=-0.011 d=-0.038 [-0.25,+0.17] p_t=0.7201 p_holm10=1.0000 p_w=0.3045
+  D-A n=91 Δ=+0.143 d=+0.371 [+0.17,+0.59] p_t=0.0006 p_holm10=0.0064 p_w=0.0006
+  E-A n=91 Δ=+0.073 d=+0.194 [-0.01,+0.40] p_t=0.0676 p_holm10=0.3049 p_w=0.1191
+
+=== e5 P@3 under solar tags (queries 91): A 0.212, B 0.374, C 0.297, D 0.355, E 0.319
+  E-D n=91 Δ=-0.037 d=-0.163 [-0.37,+0.04] p_t=0.1235 p_holm10=0.3704 p_w=0.1248
+  E-C n=91 Δ=+0.022 d=+0.093 [-0.11,+0.31] p_t=0.3793 p_holm10=0.7585 p_w=0.3111
+  D-C n=91 Δ=+0.059 d=+0.248 [+0.05,+0.46] p_t=0.0201 p_holm10=0.1004 p_w=0.0153
+  B-A n=91 Δ=+0.161 d=+0.538 [+0.36,+0.73] p_t=0.0000 p_holm10=0.0000 p_w=0.0000
+  C-A n=91 Δ=+0.084 d=+0.293 [+0.09,+0.52] p_t=0.0064 p_holm10=0.0450 p_w=0.0153
+  C-B n=91 Δ=-0.077 d=-0.265 [-0.46,-0.07] p_t=0.0132 p_holm10=0.0789 p_w=0.0020
+  D-A n=91 Δ=+0.143 d=+0.460 [+0.26,+0.68] p_t=0.0000 p_holm10=0.0003 p_w=0.0002
+  E-A n=91 Δ=+0.106 d=+0.373 [+0.17,+0.59] p_t=0.0006 p_holm10=0.0048 p_w=0.0025
+
+=== bm25 P@3 under qwen tags (queries 91): A 0.245, B 0.278, C 0.249, D 0.264, E 0.242
+  E-D n=91 Δ=-0.022 d=-0.084 [-0.32,+0.12] p_t=0.4257 p_holm10=1.0000 p_w=0.3703
+  E-C n=91 Δ=-0.007 d=-0.029 [-0.26,+0.17] p_t=0.7832 p_holm10=1.0000 p_w=0.3650
+  D-C n=91 Δ=+0.015 d=+0.062 [-0.15,+0.26] p_t=0.5582 p_holm10=1.0000 p_w=0.6744
+  B-A n=91 Δ=+0.033 d=+0.098 [-0.10,+0.30] p_t=0.3535 p_holm10=1.0000 p_w=0.2365
+  C-A n=91 Δ=+0.004 d=+0.012 [-0.20,+0.21] p_t=0.9088 p_holm10=1.0000 p_w=0.7572
+  C-B n=91 Δ=-0.029 d=-0.110 [-0.30,+0.10] p_t=0.2960 p_holm10=1.0000 p_w=0.3297
+  D-A n=91 Δ=+0.018 d=+0.054 [-0.16,+0.25] p_t=0.6069 p_holm10=1.0000 p_w=0.4932
+  E-A n=91 Δ=-0.004 d=-0.012 [-0.22,+0.19] p_t=0.9112 p_holm10=1.0000 p_w=0.8300
+
+=== bm25 P@3 under solar tags (queries 91): A 0.198, B 0.282, C 0.201, D 0.216, E 0.201
+  E-D n=91 Δ=-0.015 d=-0.063 [-0.27,+0.15] p_t=0.5494 p_holm10=1.0000 p_w=0.5525
+  E-C n=91 Δ=-0.000 d=-0.000 [-0.21,+0.21] p_t=1.0000 p_holm10=1.0000 p_w=0.7825
+  D-C n=91 Δ=+0.015 d=+0.064 [-0.14,+0.28] p_t=0.5400 p_holm10=1.0000 p_w=0.3476
+  B-A n=91 Δ=+0.084 d=+0.263 [+0.06,+0.46] p_t=0.0139 p_holm10=0.1255 p_w=0.0088
+  C-A n=91 Δ=+0.004 d=+0.013 [-0.20,+0.22] p_t=0.9021 p_holm10=1.0000 p_w=0.8070
+  C-B n=91 Δ=-0.081 d=-0.244 [-0.44,-0.04] p_t=0.0224 p_holm10=0.1793 p_w=0.0111
+  D-A n=91 Δ=+0.018 d=+0.069 [-0.14,+0.28] p_t=0.5108 p_holm10=1.0000 p_w=0.4231
+  E-A n=91 Δ=+0.004 d=+0.015 [-0.19,+0.22] p_t=0.8873 p_holm10=1.0000 p_w=0.7765

@@ -1,0 +1,12 @@
+{
+ "system": "e5",
+ "space": "cosine",
+ "k": 50,
+ "ref_query_cos_min": 0.9999999443745603,
+ "max_abs_delta": 5.073685093212599e-05,
+ "n_distances": 4550,
+ "cells_order_not_preserved": 0,
+ "order_tolerance": 0.0001,
+ "pass": true,
+ "stored_file": "results/retrieval_e5_n91_20260429_175903.json"
+}

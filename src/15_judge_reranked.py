@@ -2,8 +2,11 @@
 15_judge_reranked.py — Claude judge on reranked top-3, reusing existing judgments.
 
 For each (system, query, condition, rank) in the reranked top-3:
-  1. If we already have a judgment in the original judge file → reuse
+  1. If the (query, condition, document) slot is already judged in a reuse source → reuse
   2. Otherwise, call Claude API (same prompt as 11_llm_judge.py)
+
+Reuse sources, in order (the first file holding a slot supplies it): --reuse files, the main judge file
+(--main_judge), and the output of an interrupted run (--resume). Requires the withheld first-stage judgments.
 
 This minimizes API cost: only new candidates surfaced by the reranker
 require fresh judgments.
@@ -55,45 +58,36 @@ ORIGINAL_JUDGE_PATTERNS = {
 
 
 # ============================================================
-# Judge prompt (match Appendix E of paper)
+# Judge prompt
 # ============================================================
 
-JUDGE_PROMPT_TEMPLATE = """다음은 한국 초단편 소설 검색 시스템의 결과입니다.
-사용자 쿼리에 대해 검색된 작품이 얼마나 적합한지 평가해주세요.
+# The prompt is read from 11_llm_judge.py (identical string, checked by md5).
+JUDGE_PROMPT_TEMPLATE = (Path(__file__).resolve().parent / "11_llm_judge.py").read_text(encoding="utf-8").split(
+    'JUDGE_PROMPT = """')[1].split('"""')[0]
+assert __import__("hashlib").md5(JUDGE_PROMPT_TEMPLATE.encode()).hexdigest() == "b316ac7391d462942cacfa5d88b74621"
+PRICE_IN, PRICE_OUT = 3.0 / 1e6, 15.0 / 1e6
 
-=== 사용자 쿼리 ===
-{query}
 
-=== 검색된 작품 ===
-제목: {title}
-작가: {author}
-한줄요약: {summary}
-정서 태그: {emotion}
-세계관: {worldview}
-서사형 태그: {narrative}
+class UsageRecorder:
+    """Wraps the Anthropic client to record token usage and the response model id of the last call."""
 
-=== 평가 기준 ===
-다음 세 측면을 종합해 1-10점으로 평가:
-1. **정서적 적합성** (쿼리가 요구하는 감정/분위기와 얼마나 맞는가)
-2. **주제적 관련성** (쿼리의 주제/상황과 얼마나 맞는가)
-3. **사용자 만족도** (실제 사용자가 이 작품을 받으면 만족할까)
+    def __init__(self, client):
+        self._client = client
+        self.tokens_in = self.tokens_out = 0
+        self.last_model = None
+        outer = self
 
-점수 가이드:
-- 10: 완벽하게 적합
-- 8-9: 매우 적합
-- 6-7: 관련 있음
-- 4-5: 약하게 관련
-- 2-3: 거의 관련 없음
-- 1: 전혀 관련 없음
+        class Messages:
+            def create(self_inner, **kw):
+                r = outer._client.messages.create(**kw)
+                outer.last_model = getattr(r, "model", None)
+                outer.tokens_in += r.usage.input_tokens
+                outer.tokens_out += r.usage.output_tokens
+                return r
+        self.messages = Messages()
 
-=== 출력 형식 (JSON만) ===
-{{
-  "score": 정수 1-10,
-  "reasoning": "한 문장 근거",
-  "confidence": "high" | "medium" | "low"
-}}
-
-JSON만 출력."""
+    def cost(self):
+        return self.tokens_in * PRICE_IN + self.tokens_out * PRICE_OUT
 
 
 # ============================================================
@@ -110,8 +104,8 @@ def load_doc_metadata(data_path='data/processed/data_giseungjeongyeol_tagged.csv
             '제목': str(row.get('title', '')),
             '작가': str(row.get('작가', '')),
             '세계관': str(row.get('세계관', '')),
-            '서사형': str(row.get('서사형', '')),
-            '정서': str(row.get('정서', '')),
+            '서사형': str(row.get('서사형', '')) if not pd.isna(row.get('서사형')) else '',  # empty as in 11_llm_judge.py
+            '정서': str(row.get('정서', '')) if not pd.isna(row.get('정서')) else '',
             '한줄요약': str(row.get('한줄요약', '')),
         }
     return result
@@ -132,6 +126,20 @@ def load_existing_judgments(judge_path):
             continue
         key = build_judgment_key(j['query_id'], j['condition'], j['doc_id'])
         index[key] = j
+    return index
+
+
+def load_ordered_sources(paths):
+    """Index ok judgments by (qid, cond, doc_id) over several files; the first file holding a key supplies it.
+    Returns key -> (row, source_index, row_index)."""
+    index = {}
+    for si, path in enumerate(paths):
+        with open(path, 'r', encoding='utf-8') as f:
+            rows = json.load(f)['judgments']
+        for ri, j in enumerate(rows):
+            if not j.get('ok') or j.get('score') is None:
+                continue
+            index.setdefault(build_judgment_key(j['query_id'], j['condition'], j['doc_id']), (j, si, ri))
     return index
 
 
@@ -186,7 +194,9 @@ def call_claude_judge(client, query, doc_meta, max_retries=3):
 # ============================================================
 
 def judge_reranked_system(system, reranked_path, original_judge_path,
-                          doc_meta, client, output_path, dry_run=False):
+                          doc_meta, client, output_path, dry_run=False, sources=None, budget=None, resume_path=None):
+    """sources: ordered judge files to reuse from (first file wins); default: the original judge file only.
+    Output rows: rows reused from the first source in that file's order, then all other rows in walk order."""
     print(f"\n{'=' * 70}")
     print(f"[{system}] Judging reranked top-3")
     print(f"  reranked:     {reranked_path}")
@@ -198,8 +208,11 @@ def judge_reranked_system(system, reranked_path, original_judge_path,
         reranked = json.load(f)
 
     # Load existing judgments
-    existing = load_existing_judgments(original_judge_path)
-    print(f"[Load] {len(existing)} existing judgments from original judge file")
+    sources = sources or [original_judge_path]
+    origin = load_ordered_sources(sources)
+    existing = {k: v[0] for k, v in origin.items()}
+    for si, pth in enumerate(sources):
+        print(f"[Load] reuse source {si}: {pth} ({sum(1 for v in origin.values() if v[1] == si)} keys)")
 
     # Walk reranked top-3 → determine reuse vs new
     all_pairs = []  # list of (qid, query, cond, rank, doc_id, source)
@@ -224,9 +237,10 @@ def judge_reranked_system(system, reranked_path, original_judge_path,
     if total > 0:
         print(f"  reuse rate: {100*n_reuse/total:.1f}%")
 
+    print(f"  estimated cost ${n_new * 0.0034:.2f}" + (f" | budget stop ${budget:.2f}" if budget else ""))
     if dry_run:
         print("[DRY-RUN] Skipping API calls.")
-        return
+        return True
 
     # Process: reuse or call API
     judgments = []
@@ -235,9 +249,14 @@ def judge_reranked_system(system, reranked_path, original_judge_path,
     start = time.time()
     for i, (qid, query_text, cond, rank, doc_id, source) in enumerate(all_pairs):
         if source == 'reuse':
-            j = dict(existing[build_judgment_key(qid, cond, doc_id)])
+            key = build_judgment_key(qid, cond, doc_id)
+            j = dict(existing[key])
             j['rank'] = rank  # update rank since reranked
-            j['source'] = 'reused_from_original'
+            j['_order'] = (0, origin[key][2]) if origin[key][1] == 0 else (1, i)
+            if resume_path and sources[origin[key][1]] == resume_path:
+                j['source'] = 'new_api_call'  # made by an interrupted run of this step
+            else:
+                j['source'] = 'reused_from_original'
         else:
             if doc_id not in doc_meta:
                 failures.append({'query_id': qid, 'condition': cond, 'rank': rank,
@@ -267,9 +286,15 @@ def judge_reranked_system(system, reranked_path, original_judge_path,
                 'reasoning': result.get('reasoning', ''),
                 'confidence': result.get('confidence', ''),
                 'source': 'new_api_call',
+                'response_model': getattr(client, 'last_model', None),
+                '_order': (1, i),
             }
 
         judgments.append(j)
+        if budget and hasattr(client, 'cost') and client.cost() > budget:
+            print(f"BUDGET STOP at ${client.cost():.2f}: pausing; resume with --resume {output_path}")
+            _save_partial(output_path, reranked_path, original_judge_path, judgments, failures, total, final=True)
+            return False
 
         # Progress
         if (i + 1) % 50 == 0:
@@ -302,10 +327,18 @@ def judge_reranked_system(system, reranked_path, original_judge_path,
         for reason, count in reasons.most_common(5):
             print(f"    {count:4d} × {reason}")
     print(f"  Time: {elapsed/60:.1f} min")
+    if hasattr(client, 'cost'):
+        print(f"  cost ${client.cost():.2f} | response models {sorted({j.get('response_model') for j in judgments if j.get('response_model')})}")
+    if failures or len(judgments) != total:
+        print(f"  INCOMPLETE: {len(judgments)}/{total}; re-run with --resume {output_path}")
+        return False
+    return True
 
 
 def _save_partial(output_path, reranked_path, original_judge_path,
                   judgments, failures, total, final=False):
+    judgments = [{k: v for k, v in j.items() if k != '_order'}
+                 for j in sorted(judgments, key=lambda j: j.get('_order', (1, 0)))]
     data = {
         'tag': 'judge_reranked',
         'source_reranked': reranked_path,
@@ -335,7 +368,15 @@ def main():
     parser.add_argument('--system', default='all', choices=['all', 'solar', 'e5', 'bm25'])
     parser.add_argument('--dry_run', action='store_true')
     parser.add_argument('--out_dir', default='results/')
+    parser.add_argument('--reranked', default=None, help='explicit reranked retrieval file (with --system)')
+    parser.add_argument('--reuse', default=None, help='comma-separated judge files reused before --main_judge (with --system)')
+    parser.add_argument('--main_judge', default=None, help='first-stage judge file reused second (with --system)')
+    parser.add_argument('--resume', default=None, help='output of an interrupted run of this step')
+    parser.add_argument('--budget-usd', dest='budget', type=float, default=None)
     args = parser.parse_args()
+    explicit = bool(args.reranked)
+    if explicit and (args.system == 'all' or not args.main_judge):
+        parser.error('--reranked needs --system <name> and --main_judge')
 
     # Select systems
     if args.system == 'all':
@@ -355,9 +396,18 @@ def main():
         if not api_key:
             print("[Error] ANTHROPIC_API_KEY not set")
             sys.exit(1)
-        client = Anthropic(api_key=api_key)
+        client = UsageRecorder(Anthropic(api_key=api_key))
 
+    all_ok = True
     for system in systems_to_run:
+        if explicit:
+            sources = [p for p in (args.reuse.split(',') if args.reuse else []) + [args.main_judge, args.resume] if p]
+            ts = datetime.now().strftime('%Y%m%d_%H%M%S')
+            output_path = f"{args.out_dir}/judge_reranked_{system}_{ts}.json"
+            all_ok &= judge_reranked_system(system, args.reranked, args.main_judge, doc_meta, client, output_path,
+                                            dry_run=args.dry_run, sources=sources, budget=args.budget,
+                                            resume_path=args.resume) is not False
+            continue
         reranked_matches = sorted(glob.glob(RERANKED_PATTERNS[system]))
         if not reranked_matches:
             print(f"\n[Warn] No reranked file for '{system}'")
@@ -383,6 +433,8 @@ def main():
         )
 
     print("\n[All done]")
+    if not all_ok:
+        sys.exit(2)
 
 
 if __name__ == '__main__':

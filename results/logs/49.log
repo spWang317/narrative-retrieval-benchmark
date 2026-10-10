@@ -1,0 +1,5 @@
+human validation over the analysis corpus (keys: system, query, condition, document)
+solar intra r 0.635 (n=30) | judge-human r 0.637 rho 0.647 MAD 2.31 n=300
+e5    intra r 0.834 (n=27) | judge-human r 0.605 rho 0.621 MAD 2.23 n=300
+bm25  intra r 0.746 (n=30) | judge-human r 0.601 rho 0.559 MAD 1.94 n=300
+pooled intra r 0.771 (n=87)

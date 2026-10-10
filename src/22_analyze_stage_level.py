@@ -90,14 +90,25 @@ def main():
         return np.array(out)
 
     print("\n=== paired tests on per-query P@3 (pre-specified contrasts)")
+    p3_rows = []
     for a, b in CONTRASTS:
         da, db = p3_per_query(a), p3_per_query(b)
         t, p = stats.ttest_rel(da, db)
         diff = da - db
+        p3_rows.append((a, b, p))
         print(f"  {a} - {b:20} Δ={diff.mean():+.3f}  "
               f"d={diff.mean() / diff.std(ddof=1):+.3f}  p={p:.4f}")
+    # Holm (family m=6, same procedure as the judge-score family below) on the P@3 paired t-tests
+    p3_order = np.argsort([r[2] for r in p3_rows])
+    p3_holm, run = {}, 0.0
+    for rank, i in enumerate(p3_order):
+        run = max(run, min(1.0, (len(p3_rows) - rank) * p3_rows[i][2]))
+        p3_holm[i] = run
+    print("=== P@3 paired t-tests, Holm m=6")
+    for i, (a, b, p) in enumerate(p3_rows):
+        print(f"  {a} - {b:20} p={p:.6f}  p_holm={p3_holm[i]:.6f}")
 
-    print("\n=== pre-registered contrasts (judge score, paired, Holm m=6)")
+    print("\n=== pre-specified contrasts (judge score, paired, Holm m=6)")
     rows = []
     for a, b in CONTRASTS:
         qs = sorted(set(means[a]) & set(means[b]))

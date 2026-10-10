@@ -1,0 +1,20 @@
+files: open results/open_judge_qwen_2518_20261011_011001.json | tasks human_annotation_3sys_2518/annotation_tasks_2518.json | annotations human_annotation_3sys_2518/annotations_2518.json | judge ['results/judge_judge_full_n91_20261011_013825.json', 'results/judge_judge_full_n91_e5_20261011_013943.json', 'results/judge_judge_full_n91_bm25_20261011_014012.json']
+system    n  open-human r       ρ  open-claude r
+bm25    300         0.549   0.533          0.734
+bm25   full precision: open-human r 0.548765 rho 0.532545 open-claude r 0.734277 (n open-claude 300)
+e5      300         0.549   0.566          0.765
+e5     full precision: open-human r 0.549252 rho 0.566203 open-claude r 0.765370 (n open-claude 300)
+solar   300         0.528   0.591          0.710
+solar  full precision: open-human r 0.527783 rho 0.591003 open-claude r 0.709614 (n open-claude 300)
+pooled open-human Pearson r = 0.574
+
+E-D paired tests on the validated subsample (rater x system):
+  human  bm25   n= 20  d=-0.349  p=0.1353
+  human  e5     n= 20  d=-0.234  p=0.3084
+  human  solar  n= 20  d=-0.228  p=0.3215
+  claude bm25   n= 20  d=-0.115  p=0.6131
+  claude e5     n= 20  d=-0.244  p=0.2886
+  claude solar  n= 20  d=-0.059  p=0.7961
+  qwen   bm25   n= 20  d=+0.000  p=1.0000
+  qwen   e5     n= 20  d=+0.067  p=0.7663
+  qwen   solar  n= 20  d=-0.375  p=0.1099

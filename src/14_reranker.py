@@ -1,5 +1,5 @@
 """
-14_reranker.py — Cross-encoder reranker for robustness check (Appendix G).
+14_reranker.py — Cross-encoder reranker for the reranking robustness check.
 
 For each (system, condition, query) tuple, take the top-10 retrieved documents
 from the first-stage retriever and rerank them with dragonkue/bge-reranker-v2-m3-ko,
@@ -238,13 +238,19 @@ def rerank_one_system(reranker, retrieval_path, doc_df, output_path, batch_size=
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--system', default='all', choices=['all', 'solar', 'e5', 'bm25'])
+    parser.add_argument('--system', default='all', choices=['all', 'listed', 'solar', 'e5', 'bm25'])
     parser.add_argument('--batch_size', type=int, default=64)
     parser.add_argument('--out_dir', default='results/')
+    parser.add_argument('--inputs', default=None, help='explicit top-10 list files: solar=...,e5=...,bm25=...')
     args = parser.parse_args()
+    inputs = dict(kv.split('=', 1) for kv in args.inputs.split(',')) if args.inputs else {}
+    if inputs and args.system == 'all':
+        args.system = 'listed'
 
     # Select systems
-    if args.system == 'all':
+    if args.system == 'listed':
+        systems_to_run = [s for s in RETRIEVAL_PATTERNS if s in inputs]
+    elif args.system == 'all':
         systems_to_run = list(RETRIEVAL_PATTERNS.keys())
     else:
         systems_to_run = [args.system]
@@ -269,19 +275,21 @@ def main():
 
     # Run per system
     for system in systems_to_run:
-        pattern = RETRIEVAL_PATTERNS[system]
-        matches = sorted(glob.glob(pattern))
-        if not matches:
-            print(f"\n[Warn] No retrieval file found for '{system}' (pattern: {pattern})")
-            continue
-        retrieval_path = matches[-1]  # most recent
+        if system in inputs:
+            retrieval_path = inputs[system]
+        else:
+            pattern = RETRIEVAL_PATTERNS[system]
+            matches = sorted(glob.glob(pattern))
+            if not matches:
+                print(f"\n[Warn] No retrieval file found for '{system}' (pattern: {pattern})")
+                continue
+            retrieval_path = matches[-1]  # most recent
 
         # Output path
         ts = datetime.now().strftime('%Y%m%d_%H%M%S')
         output_path = f"{args.out_dir}/retrieval_{system}_reranked_{ts}.json"
 
-        rerank_one_system(reranker, retrieval_path, doc_df, output_path,
-                          batch_size=args.batch_size)
+        rerank_one_system(reranker, retrieval_path, doc_df, output_path, batch_size=args.batch_size)
 
     print("\n[Done]")
 

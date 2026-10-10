@@ -36,7 +36,6 @@ Thumbs.db
 
 # LaTeX (if compiled locally)
 *.aux
-*.log
 *.out
 *.toc
 *.bbl

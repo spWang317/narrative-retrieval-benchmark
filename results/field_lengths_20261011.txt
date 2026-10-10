@@ -1,0 +1,4 @@
+works with all three fields: 2518
+C: chars mean 334 max 529 | mE5 tokens (with specials) mean 203 max 344 | >512: 0
+D: chars mean 368 max 596 | mE5 tokens (with specials) mean 223 max 370 | >512: 0
+E: chars mean 312 max 503 | mE5 tokens (with specials) mean 188 max 299 | >512: 0

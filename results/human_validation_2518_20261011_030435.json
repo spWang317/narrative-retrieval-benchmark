@@ -1,0 +1,33 @@
+{
+ "systems": {
+  "solar": {
+   "intra_r": 0.6347399533445488,
+   "n_dup": 30,
+   "judge_r": 0.6372430175914676,
+   "spearman": 0.647267951146079,
+   "mad": 2.31,
+   "n_judge_human": 300,
+   "judge_file": "judge_judge_full_n91_20261011_013825.json"
+  },
+  "e5": {
+   "intra_r": 0.8337545192375208,
+   "n_dup": 27,
+   "judge_r": 0.6049738432083906,
+   "spearman": 0.6211687569689055,
+   "mad": 2.2266666666666666,
+   "n_judge_human": 300,
+   "judge_file": "judge_judge_full_n91_e5_20261011_013943.json"
+  },
+  "bm25": {
+   "intra_r": 0.7462546751427894,
+   "n_dup": 30,
+   "judge_r": 0.6013727341470365,
+   "spearman": 0.5585256084313428,
+   "mad": 1.9366666666666668,
+   "n_judge_human": 300,
+   "judge_file": "judge_judge_full_n91_bm25_20261011_014012.json"
+  }
+ },
+ "pooled_intra_r": 0.7708633246326422,
+ "pooled_intra_n": 87
+}

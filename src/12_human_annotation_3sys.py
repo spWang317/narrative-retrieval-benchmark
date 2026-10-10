@@ -4,7 +4,7 @@ Human Annotation CLI Tool — 3 Systems Blind Version.
 3 systems (Solar, mE5, BM25) integrated, shuffled, system-blind annotation.
 - Same 20 stratified queries across all 3 systems (same seed=42)
 - Each system: 20 queries × 5 conditions × 3 top_k = 300 pairs
-- Total: 900 unique + 90 duplicates (30/system) = 990 annotations
+- Total: 900 unique pairs plus 30 repeated pairs per system for intra-annotator consistency
 - Annotator does NOT see which system each pair is from (blind)
 - System identity preserved in JSON for analysis
 

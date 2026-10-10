@@ -6,15 +6,16 @@ usage: python3 src/42_tagmatch_qwen.py [--tags results/qwen_tags_20260917.csv]
 (b) Tag-match P@3 per system and condition from the released retrieval files, with the six pairwise contrasts
     (paired t, Wilcoxon, d_z, bootstrap CI, Holm m=10 within system) under the re-extracted tags and, for
     reference, under the Solar tags.
-Outputs: results/analysis_tagmatch_qwen_20260917.txt / .json"""
+Corpus-wide statistics use the analysis corpus (data/public/analysis_corpus_ids.txt).
+Outputs: results/analysis_tagmatch_qwen_2518.txt / .json"""
 import json, csv, argparse, collections
 from pathlib import Path
 import numpy as np, pandas as pd
 from scipy import stats
 REPO = Path(__file__).resolve().parents[1]; HERE = REPO / "results"
-RET = {"solar": "retrieval_full_n91_pure_20260429_175845.json", "e5": "retrieval_e5_n91_20260429_175903.json", "bm25": "retrieval_bm25_n91_20260429_175910.json"}
+RET = {"solar": "retrieval_full_n91_pure_20261011_010640.json", "e5": "retrieval_e5_n91_20261011_010640.json", "bm25": "retrieval_bm25_n91_20261011_010640.json"}
 FAM10 = [("E", "D"), ("E", "C"), ("D", "C"), ("B", "A"), ("C", "A"), ("C", "B"), ("D", "A"), ("E", "A"), ("D", "B"), ("E", "B")]
-SHOW = FAM10[:6]
+SHOW = FAM10[:6] + FAM10[6:8]  # the six main contrasts, then D-A and E-A
 norm = lambda x: sorted({s.strip() for s in str(x).replace("[", "").replace("]", "").replace("'", "").split(",") if s.strip()})
 def holm(ps):
     ps = np.asarray(ps, float); order = np.argsort(ps); m = len(ps); adj = np.empty(m); run = 0.0
@@ -68,7 +69,14 @@ def contrasts(per):
     return res, qs_all
 def fmt(r): return f"n={r['n']:2d} Δ={r['delta']:+.3f} d={r['d']:+.3f} [{r['ci'][0]:+.2f},{r['ci'][1]:+.2f}] p_t={r['p_t']:.4f} p_holm10={r['p_holm10']:.4f} p_w={r['p_w']:.4f}"
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--tags", default=str(HERE / "qwen_tags_20260917.csv")); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--tags", default=str(HERE / "qwen_tags_20260917.csv"))
+    ap.add_argument("--retrieval", default=None, help="explicit retrieval files: solar=...,e5=...,bm25=... (names in results/)")
+    ap.add_argument("--corpus_ids", default=str(REPO / "data" / "public" / "analysis_corpus_ids.txt"), help="restrict corpus-wide statistics to these works")
+    ap.add_argument("--out_prefix", default="analysis_tagmatch_qwen_2518"); a = ap.parse_args()
+    if a.corpus_ids:
+        print(f"corpus ids sha256 {__import__('hashlib').sha256(Path(a.corpus_ids).read_bytes()).hexdigest()}")
+    if a.retrieval: RET.update(dict(kv.split("=", 1) for kv in a.retrieval.split(",")))
+    print(f"files: retrieval {RET} | corpus {Path(a.corpus_ids).name if a.corpus_ids else 'all released works'}")
     pub = pd.read_csv(REPO / "data" / "public" / "data_public.csv", dtype=str).fillna(""); pub["doc_id"] = pub["isbn"] + "_" + pub["order"]
     solar = {r["doc_id"]: {"worldview": r["worldview"], "narrative": norm(r["narrative_type"]), "emotion": norm(r["emotion"])} for _, r in pub.iterrows()}
     new = pd.read_csv(a.tags, dtype=str).fillna("")
@@ -81,11 +89,14 @@ def main():
     out = {"tags_file": Path(a.tags).name, "source_counts": src_counts, "agreement": [], "flip": {}, "p_at_3": {}}
     lines = [f"tag re-extraction — {Path(a.tags).name}; sources {src_counts}", "=== tag agreement"]
     all_ids = sorted(solar); a60 = sorted(author)
-    qwen_only = sorted(set(new.loc[new["source"] == "qwen", "doc_id"])) if "source" in new else all_ids
+    if a.corpus_ids:  # the tag tables cover every released work (checked above); statistics use the analysis corpus
+        keep = set(Path(a.corpus_ids).read_text(encoding="utf-8").split()); all_ids = [i for i in all_ids if i in keep]
+    qwen_only = sorted(set(new.loc[new["source"] == "qwen", "doc_id"]) & set(all_ids)) if "source" in new else all_ids
     out["fallback_in_author60"] = len(set(a60) - set(qwen_only)); lines.append(f"author-labelled works with solar_fallback tags: {out['fallback_in_author60']} of 60")
     for lab, A, B, ids in [("qwen vs solar (all)", qwen, solar, all_ids), ("qwen vs solar (qwen-tagged only)", qwen, solar, qwen_only), ("qwen vs author (60)", qwen, author, a60), ("solar vs author (60)", solar, author, a60)]:
         if not ids: continue
         ag = agreement(A, B, ids, lab); out["agreement"].append(ag); lines.append(fmt_agree(ag))
+        lines.append(f"{'':34}full precision: worldview raw {ag['worldview_raw']:.6f} κ {ag['worldview_kappa']:.6f} | narrative any {ag['narrative_any']:.6f} | emotion any {ag['emotion_any']:.6f}")
     # McNemar (exact binomial) on the paired agree/disagree outcomes of the two extractors against the author, on the 60 works
     mc = {}
     for dim, f in [("worldview", lambda t, i: t[i]["worldview"] == author[i]["worldview"]), ("narrative_any", lambda t, i: bool(set(t[i]["narrative"]) & set(author[i]["narrative"]))), ("emotion_any", lambda t, i: bool(set(t[i]["emotion"]) & set(author[i]["emotion"])))]:
@@ -99,16 +110,16 @@ def main():
             tot += 1; flip += (sm != qm); s_true += sm; q_true += qm
     out["flip"] = {"flips": flip, "total": tot, "rate": flip / tot, "solar_true": s_true, "qwen_true": q_true, "random_baseline_solar": s_true / tot, "random_baseline_qwen": q_true / tot}
     lines.append(f"tag-match flips over 91 queries x {len(all_ids)} works: {flip}/{tot} = {flip / tot:.3f} (solar-true {s_true}, qwen-true {q_true})")
-    lines.append(f"random-tag baseline (expected P@3 of a random work; Table 11 Random row): solar {s_true / tot:.3f} -> qwen {q_true / tot:.3f}")
+    lines.append(f"random-tag baseline (expected P@3 of a random work): solar {s_true / tot:.3f} -> qwen {q_true / tot:.3f}")
     for s in RET:
-        ret = json.loads((REPO / "results" / RET[s]).read_text(encoding="utf-8"))
+        ret = json.loads((HERE / RET[s]).read_text(encoding="utf-8"))
         for lab, tags in [("qwen", qwen), ("solar", solar)]:
             per = p_at_3(ret, tags, qs); res, qa = contrasts(per)
             means = {c: float(np.mean([per[c][q] for q in qa])) for c in "ABCDE"}
             out["p_at_3"].setdefault(s, {})[lab] = {"means": means, "contrasts": {f"{k[0]}-{k[1]}": {kk: vv for kk, vv in v.items() if kk != "diff"} for k, v in res.items()}}
             lines.append(f"\n=== {s} P@3 under {lab} tags (queries {len(qa)}): " + ", ".join(f"{c} {means[c]:.3f}" for c in "ABCDE"))
             lines += [f"  {x}-{y} " + fmt(res[(x, y)]) for x, y in SHOW]
-    txt = "\n".join(lines); (HERE / "analysis_tagmatch_qwen_20260917.txt").write_text(txt + "\n", encoding="utf-8")
-    (HERE / "analysis_tagmatch_qwen_20260917.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"); print(txt)
+    txt = "\n".join(lines); (HERE / f"{a.out_prefix}.txt").write_text(txt + "\n", encoding="utf-8")
+    (HERE / f"{a.out_prefix}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"); print(txt)
 if __name__ == "__main__":
     main()

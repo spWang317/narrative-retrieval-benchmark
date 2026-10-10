@@ -1,0 +1,62 @@
+=== tag-match P@3 (all conditions in retrieval file)
+  C_chunk2@max             0.256
+  C_chunk2@mean            0.231
+  C_chunk3@max             0.234
+  C_chunk3@mean            0.223
+  C_chunk4@max             0.275
+  C_chunk4@mean            0.187
+  C_chunk5@max             0.256
+  C_chunk5@mean            0.183
+  C_chunk6@max             0.238
+  C_chunk6@mean            0.216
+  D_merged4@max            0.216
+  D_merged4@mean           0.245
+  D_noprefix@max           0.289
+  D_noprefix@mean          0.289
+  D_shufflelabel@max       0.227
+  D_shufflelabel@mean      0.264
+  D_stage@max              0.231
+  D_stage@mean             0.275
+  D_stage_nolabel@max      0.242
+  D_stage_nolabel@mean     0.249
+  E_noprefix@max           0.264
+  E_noprefix@mean          0.264
+  E_shufflelabel@max       0.275
+  E_shufflelabel@mean      0.286
+  E_stage@max              0.289
+  E_stage@mean             0.275
+  E_stage_nolabel@max      0.278
+  E_stage_nolabel@mean     0.267
+  balttan_only@max         0.212
+  balttan_only@mean        0.212
+  gi_only@max              0.198
+  gi_only@mean             0.198
+  jeoljeong_only@max       0.238
+  jeoljeong_only@mean      0.238
+  jeon_only@max            0.260
+  jeon_only@mean           0.260
+
+=== paired tests on per-query P@3 (pre-specified contrasts)
+  E_stage@max - D_merged4@max        Δ=+0.073  d=+0.246  p=0.0209
+  E_stage@max - D_stage@max          Δ=+0.059  d=+0.229  p=0.0317
+  D_stage@max - D_noprefix@max       Δ=-0.059  d=-0.201  p=0.0589
+  E_stage@max - E_noprefix@max       Δ=+0.026  d=+0.079  p=0.4507
+  D_stage@max - C_chunk5@max         Δ=-0.026  d=-0.099  p=0.3480
+  E_stage@max - C_chunk4@max         Δ=+0.015  d=+0.047  p=0.6572
+=== P@3 paired t-tests, Holm m=6
+  E_stage@max - D_merged4@max        p=0.020933  p_holm=0.125598
+  E_stage@max - D_stage@max          p=0.031728  p_holm=0.158641
+  D_stage@max - D_noprefix@max       p=0.058931  p_holm=0.235724
+  E_stage@max - E_noprefix@max       p=0.450743  p_holm=1.000000
+  D_stage@max - C_chunk5@max         p=0.348049  p_holm=1.000000
+  E_stage@max - C_chunk4@max         p=0.657216  p_holm=1.000000
+
+=== pre-specified contrasts (judge score, paired, Holm m=6)
+  E_stage@max - D_merged4@max                  n=91  Δ=+0.106  d=+0.073  p_t=0.4860  p_holm=1.0000  p_wilcoxon=0.4381
+  E_stage@max - D_stage@max                    n=91  Δ=-0.066  d=-0.044  p_t=0.6763  p_holm=1.0000  p_wilcoxon=0.8756
+  D_stage@max - D_noprefix@max                 n=91  Δ=-0.282  d=-0.177  p_t=0.0957  p_holm=0.4783  p_wilcoxon=0.1074
+  E_stage@max - E_noprefix@max                 n=91  Δ=-0.238  d=-0.171  p_t=0.1057  p_holm=0.4783  p_wilcoxon=0.1422
+  D_stage@max - C_chunk5@max                   n=91  Δ=+0.418  d=+0.259  p_t=0.0152  p_holm=0.0913  p_wilcoxon=0.0101
+  E_stage@max - C_chunk4@max                   n=91  Δ=+0.158  d=+0.097  p_t=0.3567  p_holm=1.0000  p_wilcoxon=0.3734
+
+=== TOST |d|<0.3 for E_stage@max - D_merged4@max: d=+0.073, p=0.0166

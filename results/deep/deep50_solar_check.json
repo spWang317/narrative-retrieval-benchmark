@@ -1,0 +1,11 @@
+{
+ "system": "solar",
+ "space": "cosine",
+ "k": 50,
+ "max_abs_delta": 5.075474792448631e-05,
+ "n_distances": 4550,
+ "cells_order_not_preserved": 0,
+ "order_tolerance": 1e-06,
+ "tier": 1,
+ "stored_file": "results/retrieval_full_n91_pure_20260429_175845.json"
+}

@@ -1,0 +1,587 @@
+{
+  "timestamp": "20261011_015600",
+  "original_judge_paths": {
+    "solar": "results/judge_judge_full_n91_20261011_013825.json",
+    "e5": "results/judge_judge_full_n91_e5_20261011_013943.json",
+    "bm25": "results/judge_judge_full_n91_bm25_20261011_014012.json"
+  },
+  "reranked_judge_paths": {
+    "solar": "results/judge_reranked_solar_20261011_014028.json",
+    "e5": "results/judge_reranked_e5_20261011_014204.json",
+    "bm25": "results/judge_reranked_bm25_20261011_014558.json"
+  },
+  "contrasts": [
+    {
+      "c1": "E",
+      "c2": "D",
+      "desc": "E-D (cultural)"
+    },
+    {
+      "c1": "E",
+      "c2": "C",
+      "desc": "E-C (structure)"
+    },
+    {
+      "c1": "D",
+      "c2": "C",
+      "desc": "D-C (structure)"
+    },
+    {
+      "c1": "B",
+      "c2": "A",
+      "desc": "B-A (compression)"
+    },
+    {
+      "c1": "C",
+      "c2": "A",
+      "desc": "C-A (compression)"
+    },
+    {
+      "c1": "C",
+      "c2": "B",
+      "desc": "C-B (elaboration)"
+    }
+  ],
+  "per_system": {
+    "solar": {
+      "n_queries_original": 91,
+      "n_queries_reranked": 91,
+      "contrasts": {
+        "E-D (cultural)": {
+          "contrast": "E-D (cultural)",
+          "original": {
+            "delta": 0.14652014652014655,
+            "p": 0.23318661116695347,
+            "p_wilcoxon": 0.26065870607388075,
+            "d": 0.1258218642623271,
+            "n": 91,
+            "ci_95": [
+              -0.09523809523809525,
+              0.38461538461538475
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          },
+          "reranked": {
+            "delta": 0.01831501831501832,
+            "p": 0.8908158323855547,
+            "p_wilcoxon": 0.42045216826790843,
+            "d": 0.014430797383530963,
+            "n": 91,
+            "ci_95": [
+              -0.24908424908424903,
+              0.2747252747252748
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          }
+        },
+        "E-C (structure)": {
+          "contrast": "E-C (structure)",
+          "original": {
+            "delta": 0.09157509157509162,
+            "p": 0.4614890352703834,
+            "p_wilcoxon": 0.4535014812978966,
+            "d": 0.07752741620756426,
+            "n": 91,
+            "ci_95": [
+              -0.14652014652014655,
+              0.336996336996337
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          },
+          "reranked": {
+            "delta": 0.0915750915750916,
+            "p": 0.4978232414756617,
+            "p_wilcoxon": 0.45345961450171435,
+            "d": 0.07135435618919497,
+            "n": 91,
+            "ci_95": [
+              -0.17216117216117208,
+              0.35164835164835173
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          }
+        },
+        "D-C (structure)": {
+          "contrast": "D-C (structure)",
+          "original": {
+            "delta": -0.054945054945054944,
+            "p": 0.6701519509200181,
+            "p_wilcoxon": 0.7177596386699727,
+            "d": -0.04479746707123859,
+            "n": 91,
+            "ci_95": [
+              -0.31135531135531136,
+              0.1904761904761905
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          },
+          "reranked": {
+            "delta": 0.07326007326007332,
+            "p": 0.5098733351424737,
+            "p_wilcoxon": 0.5350271286923299,
+            "d": 0.0693618536116572,
+            "n": 91,
+            "ci_95": [
+              -0.13919413919413917,
+              0.28937728937728935
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          }
+        },
+        "B-A (compression)": {
+          "contrast": "B-A (compression)",
+          "original": {
+            "delta": 1.3076923076923075,
+            "p": 6.8238792425616734e-09,
+            "p_wilcoxon": 4.87317037004311e-08,
+            "d": 0.6709997116355783,
+            "n": 91,
+            "ci_95": [
+              0.8901098901098903,
+              1.6996336996336996
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          },
+          "reranked": {
+            "delta": 1.3516483516483517,
+            "p": 5.961985846417249e-13,
+            "p_wilcoxon": 5.3328842998001056e-11,
+            "d": 0.8809721246072129,
+            "n": 91,
+            "ci_95": [
+              1.032967032967033,
+              1.6666666666666665
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          }
+        },
+        "C-A (compression)": {
+          "contrast": "C-A (compression)",
+          "original": {
+            "delta": 0.9560439560439561,
+            "p": 3.301515949831186e-08,
+            "p_wilcoxon": 2.8980939468959594e-07,
+            "d": 0.6339081493601633,
+            "n": 91,
+            "ci_95": [
+              0.6373626373626374,
+              1.2710622710622712
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          },
+          "reranked": {
+            "delta": 0.717948717948718,
+            "p": 2.275542364213826e-05,
+            "p_wilcoxon": 3.6225201428428854e-05,
+            "d": 0.4685416929783991,
+            "n": 91,
+            "ci_95": [
+              0.3992673992673993,
+              1.032967032967033
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          }
+        },
+        "C-B (elaboration)": {
+          "contrast": "C-B (elaboration)",
+          "original": {
+            "delta": -0.3516483516483517,
+            "p": 0.04176412370914481,
+            "p_wilcoxon": 0.028923469520636156,
+            "d": -0.2165093976865693,
+            "n": 91,
+            "ci_95": [
+              -0.6849816849816849,
+              -0.014652014652014581
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          },
+          "reranked": {
+            "delta": -0.6336996336996337,
+            "p": 1.9060852567014425e-06,
+            "p_wilcoxon": 5.51722306776205e-06,
+            "d": -0.5341369337548744,
+            "n": 91,
+            "ci_95": [
+              -0.8827838827838829,
+              -0.3956043956043957
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          }
+        }
+      }
+    },
+    "e5": {
+      "n_queries_original": 91,
+      "n_queries_reranked": 91,
+      "contrasts": {
+        "E-D (cultural)": {
+          "contrast": "E-D (cultural)",
+          "original": {
+            "delta": -0.2930402930402931,
+            "p": 0.015597216411481157,
+            "p_wilcoxon": 0.006628101304809156,
+            "d": -0.2584072547867483,
+            "n": 91,
+            "ci_95": [
+              -0.5164835164835165,
+              -0.06217948717948849
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          },
+          "reranked": {
+            "delta": -0.19413919413919414,
+            "p": 0.11554243518231347,
+            "p_wilcoxon": 0.14517686294235801,
+            "d": -0.16658402808881373,
+            "n": 91,
+            "ci_95": [
+              -0.42857142857142855,
+              0.043956043956043904
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          }
+        },
+        "E-C (structure)": {
+          "contrast": "E-C (structure)",
+          "original": {
+            "delta": 0.41391941391941395,
+            "p": 0.0022500503056840475,
+            "p_wilcoxon": 0.002602506832909061,
+            "d": 0.3296985628928498,
+            "n": 91,
+            "ci_95": [
+              0.15750915750915745,
+              0.6666666666666667
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          },
+          "reranked": {
+            "delta": 0.42124542124542114,
+            "p": 0.0005470602478266769,
+            "p_wilcoxon": 0.00015826751870629148,
+            "d": 0.3758150312773566,
+            "n": 91,
+            "ci_95": [
+              0.1868131868131867,
+              0.6483516483516482
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          }
+        },
+        "D-C (structure)": {
+          "contrast": "D-C (structure)",
+          "original": {
+            "delta": 0.7069597069597069,
+            "p": 8.192622275209906e-07,
+            "p_wilcoxon": 4.3638849017871546e-07,
+            "d": 0.5555521389266298,
+            "n": 91,
+            "ci_95": [
+              0.4432234432234433,
+              0.967032967032967
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          },
+          "reranked": {
+            "delta": 0.6153846153846153,
+            "p": 1.519039630462477e-05,
+            "p_wilcoxon": 3.159576229248481e-05,
+            "d": 0.4795526262259464,
+            "n": 91,
+            "ci_95": [
+              0.347985347985348,
+              0.8717948717948719
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          }
+        },
+        "B-A (compression)": {
+          "contrast": "B-A (compression)",
+          "original": {
+            "delta": 2.0402930402930406,
+            "p": 3.643905200646232e-21,
+            "p_wilcoxon": 1.2712299065024293e-14,
+            "d": 1.2991914323701206,
+            "n": 91,
+            "ci_95": [
+              1.725274725274725,
+              2.3736263736263736
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          },
+          "reranked": {
+            "delta": 1.4798534798534797,
+            "p": 3.209657028463528e-14,
+            "p_wilcoxon": 2.040570933009131e-11,
+            "d": 0.9449872570645319,
+            "n": 91,
+            "ci_95": [
+              1.1575091575091574,
+              1.8095238095238093
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          }
+        },
+        "C-A (compression)": {
+          "contrast": "C-A (compression)",
+          "original": {
+            "delta": 1.0073260073260073,
+            "p": 2.18309484435818e-09,
+            "p_wilcoxon": 2.4362644791022153e-08,
+            "d": 0.6973886129546485,
+            "n": 91,
+            "ci_95": [
+              0.7141941391941391,
+              1.304120879120878
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          },
+          "reranked": {
+            "delta": 0.7875457875457876,
+            "p": 1.8708242806897758e-05,
+            "p_wilcoxon": 3.512668085138526e-05,
+            "d": 0.47389500394147077,
+            "n": 91,
+            "ci_95": [
+              0.4432234432234433,
+              1.1355311355311357
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          }
+        },
+        "C-B (elaboration)": {
+          "contrast": "C-B (elaboration)",
+          "original": {
+            "delta": -1.0329670329670328,
+            "p": 2.8690864551217583e-13,
+            "p_wilcoxon": 1.1144188335634977e-10,
+            "d": -0.897025136376267,
+            "n": 91,
+            "ci_95": [
+              -1.2673992673992673,
+              -0.8021062271062283
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          },
+          "reranked": {
+            "delta": -0.6923076923076922,
+            "p": 1.3538964607803948e-05,
+            "p_wilcoxon": 3.0665952925660586e-05,
+            "d": -0.48266301254982463,
+            "n": 91,
+            "ci_95": [
+              -0.9744505494505495,
+              -0.3882783882783883
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          }
+        }
+      }
+    },
+    "bm25": {
+      "n_queries_original": 91,
+      "n_queries_reranked": 91,
+      "contrasts": {
+        "E-D (cultural)": {
+          "contrast": "E-D (cultural)",
+          "original": {
+            "delta": -0.01098901098901096,
+            "p": 0.9456812295137854,
+            "p_wilcoxon": 0.9006333226746857,
+            "d": -0.007162044788881434,
+            "n": 91,
+            "ci_95": [
+              -0.3223443223443224,
+              0.3041208791208779
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          },
+          "reranked": {
+            "delta": -0.16117216117216115,
+            "p": 0.2840684908427901,
+            "p_wilcoxon": 0.30538357684950523,
+            "d": -0.11296876762131224,
+            "n": 91,
+            "ci_95": [
+              -0.45787545787545775,
+              0.1318681318681319
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          }
+        },
+        "E-C (structure)": {
+          "contrast": "E-C (structure)",
+          "original": {
+            "delta": 0.07692307692307693,
+            "p": 0.6286656848519061,
+            "p_wilcoxon": 0.7505256631980974,
+            "d": 0.050869870052875674,
+            "n": 91,
+            "ci_95": [
+              -0.22710622710622708,
+              0.3882783882783883
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          },
+          "reranked": {
+            "delta": 0.12454212454212454,
+            "p": 0.4362317191764665,
+            "p_wilcoxon": 0.3539800307195149,
+            "d": 0.08198221716789766,
+            "n": 91,
+            "ci_95": [
+              -0.18681318681318673,
+              0.43589743589743596
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          }
+        },
+        "D-C (structure)": {
+          "contrast": "D-C (structure)",
+          "original": {
+            "delta": 0.08791208791208792,
+            "p": 0.5471251596632571,
+            "p_wilcoxon": 0.5397331300354926,
+            "d": 0.06335409607880269,
+            "n": 91,
+            "ci_95": [
+              -0.19047619047619047,
+              0.3736263736263737
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          },
+          "reranked": {
+            "delta": 0.28571428571428575,
+            "p": 0.06126740841706976,
+            "p_wilcoxon": 0.03471339217815942,
+            "d": 0.19867743304047314,
+            "n": 91,
+            "ci_95": [
+              -0.007326007326007344,
+              0.5787545787545787
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          }
+        },
+        "B-A (compression)": {
+          "contrast": "B-A (compression)",
+          "original": {
+            "delta": 0.6373626373626373,
+            "p": 0.0012627861266185931,
+            "p_wilcoxon": 0.0019524106879654812,
+            "d": 0.34901409501615904,
+            "n": 91,
+            "ci_95": [
+              0.26007326007326004,
+              1.0146520146520148
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          },
+          "reranked": {
+            "delta": 0.728937728937729,
+            "p": 5.389040538712893e-05,
+            "p_wilcoxon": 7.189063844279234e-05,
+            "d": 0.44455093860045647,
+            "n": 91,
+            "ci_95": [
+              0.3956043956043956,
+              1.0622710622710623
+            ],
+            "holm_survives_t": true,
+            "holm_survives_wilcoxon": true
+          }
+        },
+        "C-A (compression)": {
+          "contrast": "C-A (compression)",
+          "original": {
+            "delta": 0.21611721611721613,
+            "p": 0.2115754123177574,
+            "p_wilcoxon": 0.18560201261758713,
+            "d": 0.13189474075648996,
+            "n": 91,
+            "ci_95": [
+              -0.12820512820512822,
+              0.5421245421245422
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          },
+          "reranked": {
+            "delta": 0.304029304029304,
+            "p": 0.06763285719806279,
+            "p_wilcoxon": 0.04553846639815031,
+            "d": 0.1939054284176744,
+            "n": 91,
+            "ci_95": [
+              -0.014652014652014576,
+              0.6263736263736265
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          }
+        },
+        "C-B (elaboration)": {
+          "contrast": "C-B (elaboration)",
+          "original": {
+            "delta": -0.42124542124542125,
+            "p": 0.025126615630457465,
+            "p_wilcoxon": 0.025585174029395658,
+            "d": -0.23874459513126658,
+            "n": 91,
+            "ci_95": [
+              -0.783882783882784,
+              -0.062271062271062286
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": false
+          },
+          "reranked": {
+            "delta": -0.42490842490842495,
+            "p": 0.014293459695229618,
+            "p_wilcoxon": 0.006065928969464136,
+            "d": -0.26189717925123196,
+            "n": 91,
+            "ci_95": [
+              -0.7582417582417582,
+              -0.09523809523809518
+            ],
+            "holm_survives_t": false,
+            "holm_survives_wilcoxon": true
+          }
+        }
+      }
+    }
+  }
+}

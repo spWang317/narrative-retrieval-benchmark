@@ -1,0 +1,32 @@
+files: judge results/judge_nonsolar_2518_20261011_014819.json | retrieval results/retrieval_nonsolar_2518_20261010_235626.json
+=== pre-specified contrasts (per-query mean judge score) ===
+E_qwen - D_qwen       n=91  Δ=+0.125  d=+0.121  p_t=0.2496  p_w=0.1824  TOST|d|<0.3: p=0.0460
+    full precision: Δ=+0.124542  d=+0.121484  p_t=0.24957  p_w=0.182433  TOST p=0.0460156
+E_solar - D_solar      n=91  Δ=-0.330  d=-0.325  p_t=0.0026  p_w=0.0015  TOST|d|<0.3: p=0.5943
+    full precision: Δ=-0.329670  d=-0.325089  p_t=0.00257427  p_w=0.00145272  TOST p=0.594306
+diff-in-diff (E-D)_qwen - (E-D)_solar: n=91  Δ=+0.454  d=+0.314  p=0.0035
+    full precision: Δ=+0.454212  d=+0.314173  p=0.00352307
+
+=== summarizer main effects (descriptive) ===
+D_qwen - D_solar      n=91  Δ=-0.663  d=-0.461  p_t=0.0000  p_w=0.0000
+    full precision: Δ=-0.663004  d=-0.460780  p_t=3.0161e-05  p_w=1.38443e-05
+E_qwen - E_solar      n=91  Δ=-0.209  d=-0.179  p_t=0.0919  p_w=0.0703
+    full precision: Δ=-0.208791  d=-0.178576  p_t=0.0919244  p_w=0.0703379
+
+=== manipulation check: top-3 overlap between summarizers ===
+  D_solar vs D_qwen: mean 0.89/3  identical 1/91  zero 29/91
+  E_solar vs E_qwen: mean 0.78/3  identical 1/91  zero 34/91
+  D_qwen vs E_qwen: mean 1.15/3  identical 3/91  zero 24/91
+  D_solar vs E_solar: mean 1.26/3  identical 4/91  zero 14/91
+
+=== condition means ===
+  D_qwen     6.117 (n=91)
+  D_solar    6.780 (n=91)
+  E_qwen     6.242 (n=91)
+  E_solar    6.451 (n=91)
+
+=== total stage-text length (chars, mean; works: 2510 Solar, 2510 Qwen) ===
+  qwen_D: 276.50
+  qwen_E: 225.43
+  solar_D: 322.97
+  solar_E: 275.78

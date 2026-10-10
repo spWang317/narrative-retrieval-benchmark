@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Open-judge replication analysis: correlations of the open-weight judge
 (Qwen2.5-14B-Instruct) with (a) human scores on the 900-pair validated
-subsample and (b) the Claude judge, per system — mirroring Table 6.
+subsample and (b) the Claude judge, per system — mirroring the human-validation table.
 """
 import json
 from collections import defaultdict
@@ -11,21 +11,36 @@ import numpy as np
 from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
-HA = ROOT / "human_annotation_3sys"
+HA = ROOT / "human_annotation_3sys_2518"
 JUDGE_FILES = {
-    "solar": ROOT / "results" / "judge_judge_full_n91_20260429_183152.json",
-    "e5": ROOT / "results" / "judge_judge_full_n91_e5_20260429_190036.json",
-    "bm25": ROOT / "results" / "judge_judge_full_n91_bm25_20260429_192644.json",
+    "solar": ROOT / "results" / "judge_judge_full_n91_20261011_013825.json",
+    "e5": ROOT / "results" / "judge_judge_full_n91_e5_20261011_013943.json",
+    "bm25": ROOT / "results" / "judge_judge_full_n91_bm25_20261011_014012.json",
 }
 
 
+def _rel(p):
+    p = Path(p)
+    return str(p.relative_to(ROOT)) if p.is_absolute() and ROOT in p.parents else str(p)
+
+
 def main():
-    open_file = sorted((ROOT / "results").glob("open_judge_qwen_*.json"))[-1]
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--open_judge", default=None, help="open-judge file (default: newest results/open_judge_qwen_*.json)")
+    ap.add_argument("--tasks", default=str(HA / "annotation_tasks_2518.json"))
+    ap.add_argument("--annotations", default=str(HA / "annotations_2518.json"))
+    ap.add_argument("--judge", default=None, help="Claude judge files: solar=...,e5=...,bm25=...")
+    a = ap.parse_args()
+    if a.judge:
+        JUDGE_FILES.update({k: Path(v) for k, v in (kv.split("=", 1) for kv in a.judge.split(","))})
+    open_file = Path(a.open_judge) if a.open_judge else sorted((ROOT / "results").glob("open_judge_qwen_*.json"))[-1]
+    print(f"files: open {_rel(open_file)} | tasks {_rel(a.tasks)} | annotations {_rel(a.annotations)} | judge {[_rel(p) for p in JUDGE_FILES.values()]}")
     open_scores = {k: v["score"] for k, v in
                    json.load(open(open_file))["results"].items()}
     tasks = {t["task_id"]: t for t in
-             json.load(open(HA / "annotation_tasks.json"))["tasks"]}
-    human = json.load(open(HA / "annotations.json"))["annotations"]
+             json.load(open(a.tasks))["tasks"]}
+    human = json.load(open(a.annotations))["annotations"]
 
     claude = {}
     for sysname, fp in JUDGE_FILES.items():
@@ -60,9 +75,9 @@ def main():
         rc, _ = stats.pearsonr(d["open_m"], d["claude_m"]) if len(d["claude_m"]) > 2 else (float("nan"), 0)
         allo += d["open"]; allh += d["human"]
         print(f"{sysname:6} {len(d['open']):>4} {r:>13.3f} {rho:>7.3f} {rc:>14.3f}")
+        print(f"{sysname:6} full precision: open-human r {r:.6f} rho {rho:.6f} open-claude r {rc:.6f} (n open-claude {len(d['claude_m'])})")
     r_all, _ = stats.pearsonr(allo, allh)
     print(f"pooled open-human Pearson r = {r_all:.3f}")
-    print("(paper Table 6 claude-human r = 0.644/0.624/0.606)")
 
     # E-D contrast on the validated subsample, per rater x system (nine paired tests)
     per_q = defaultdict(lambda: defaultdict(list))  # rater -> (system, qid, cond) -> scores

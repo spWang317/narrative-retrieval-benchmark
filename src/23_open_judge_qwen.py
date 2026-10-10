@@ -3,7 +3,7 @@
 
 Re-judges every unique (query, document) pair from the human annotation tasks
 with Qwen2.5-14B-Instruct (open weights, greedy decoding), using the exact
-Appendix E prompt.
+judge prompt of 11_llm_judge.py.
 
 GPU required (fp16 ~28GB, ~30-60 min on one A6000):
     python src/23_open_judge_qwen.py
@@ -18,36 +18,15 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 import datetime
 ROOT = Path(__file__).resolve().parents[1]
-TASKS = ROOT / "human_annotation_3sys" / "annotation_tasks.json"
+TASKS = ROOT / "human_annotation_3sys_2518" / "annotation_tasks_2518.json"
 OUT = ROOT / "results" / f"open_judge_qwen_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 MODEL = "Qwen/Qwen2.5-14B-Instruct"
 BATCH = 8
 
-PROMPT = """다음은 한국 초단편 소설 검색 시스템의 결과입니다. 사용자 쿼리에 대해 검색된 작품이 얼마나 적합한지 평가해주세요.
-
-=== 사용자 쿼리 ===
-{query}
-
-=== 검색된 작품 ===
-제목: {title}
-작가: {author}
-한줄요약: {summary}
-정서 태그: {emotion}
-세계관: {worldview}
-서사형 태그: {narrative}
-
-=== 평가 기준 ===
-다음 세 측면을 종합해 1--10점으로 평가:
-1. 정서적 적합성 (쿼리가 요구하는 감정/분위기와 얼마나 맞는가)
-2. 주제적 관련성 (쿼리의 주제/상황과 얼마나 맞는가)
-3. 사용자 만족도 (실제 사용자가 이 작품을 받으면 만족할까)
-
-점수 가이드: 10 완벽하게 적합 / 8--9 매우 적합 / 6--7 관련 있음 / 4--5 약하게 관련 / 2--3 거의 관련 없음 / 1 전혀 관련 없음
-
-=== 출력 형식 (JSON만) ===
-{{"score": 정수 1--10, "reasoning": "한 문장 근거", "confidence": "high" | "medium" | "low"}}
-
-JSON만 출력."""
+# Prompt: loaded verbatim from src/11_llm_judge.py so that every Claude/Qwen judgment uses the identical string.
+PROMPT = (Path(__file__).resolve().parent / "11_llm_judge.py").read_text(encoding="utf-8").split('JUDGE_PROMPT = """')[1].split('"""')[0]
+assert "{query}" in PROMPT
+assert __import__("hashlib").md5(PROMPT.encode()).hexdigest() == "b316ac7391d462942cacfa5d88b74621"  # same string as 11_llm_judge.py
 
 
 def parse_score(text):
@@ -61,7 +40,15 @@ def parse_score(text):
 
 
 def main():
-    tasks = json.load(open(TASKS))["tasks"]
+    import argparse
+    global OUT
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tasks", default=str(TASKS), help="human-validation task file (unique (query, doc) pairs are judged)")
+    ap.add_argument("--tag", default=None, help="output name suffix")
+    a = ap.parse_args()
+    if a.tag:
+        OUT = ROOT / "results" / f"open_judge_qwen_{a.tag}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    tasks = json.load(open(a.tasks))["tasks"]
     # judge unique (query_id, doc_id) pairs only (greedy: duplicates score identically)
     uniq = {}
     for t in tasks:
@@ -107,6 +94,8 @@ def main():
         ensure_ascii=False))
     ok = sum(1 for r in results.values() if r["score"] is not None)
     print(f"done: parsed {ok}/{len(results)} -> {OUT}")
+    if ok != len(results):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

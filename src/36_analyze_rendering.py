@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Compare condition contrasts under alternative judge renderings (tags-only, full-text) against the original rendering (R1).
-- Holm family: all 10 pairwise contrasts within system x rendering (m=10, matching Appendix Table 8); the six displayed contrasts form Table 1 of the paper.
+- Holm family: all 10 pairwise contrasts within system x rendering (m=10, as in the main paired tests); the six displayed contrasts are those reported in the paper.
 - Decision statistic: paired t; Wilcoxon reported descriptively. Bootstrap 95% CI of d_z (10,000 resamples, seed 42 per contrast).
 - Fair comparison: R1 and the variant are restricted to the (query, document) pairs judged under both.
 - Original-rendering column (R1 in variable names): released judgments collapsed to one score per (query, document) pair by averaging the per-condition judgments.
@@ -12,15 +12,15 @@ from collections import defaultdict
 import numpy as np
 from scipy import stats
 REPO = Path(__file__).resolve().parents[1]; HERE = REPO / "results"
-RET = {"solar": "retrieval_full_n91_pure_20260429_175845.json", "e5": "retrieval_e5_n91_20260429_175903.json", "bm25": "retrieval_bm25_n91_20260429_175910.json"}
-J1 = {"solar": "judge_judge_full_n91_20260429_183152.json", "e5": "judge_judge_full_n91_e5_20260429_190036.json", "bm25": "judge_judge_full_n91_bm25_20260429_192644.json"}
+RET = {"solar": "retrieval_full_n91_pure_20261011_010640.json", "e5": "retrieval_e5_n91_20261011_010640.json", "bm25": "retrieval_bm25_n91_20261011_010640.json"}
+J1 = {"solar": "judge_judge_full_n91_20261011_013825.json", "e5": "judge_judge_full_n91_e5_20261011_013943.json", "bm25": "judge_judge_full_n91_bm25_20261011_014012.json"}
 FAM10 = [("B", "A"), ("C", "A"), ("D", "A"), ("E", "A"), ("C", "B"), ("D", "B"), ("E", "B"), ("D", "C"), ("E", "C"), ("E", "D")]
 SHOW = [("E", "D"), ("E", "C"), ("D", "C"), ("B", "A"), ("C", "A"), ("C", "B")]
 def holm(ps):
     o = np.argsort(ps); m = len(ps); adj = [0] * m; run = 0
     for k, i in enumerate(o): run = max(run, ps[i] * (m - k)); adj[i] = min(run, 1.0)
     return adj
-def load_ret(sysname): return json.loads((REPO / "results" / RET[sysname]).read_text(encoding="utf-8"))
+def load_ret(sysname): return json.loads((HERE / RET[sysname]).read_text(encoding="utf-8"))
 def universe(ret, qfilter):
     return {f"{q['query_id']}|{d}" for q in ret["results"] if not qfilter or q["query_id"] in qfilter for res in q["condition_results"].values() for d in res["top10_ids"][:3]}
 def per_query_from_pairs(ret, pairscores, qfilter=None):
@@ -33,7 +33,7 @@ def per_query_from_pairs(ret, pairscores, qfilter=None):
     return out, missing
 def r1_pairs(sysname):
     acc = defaultdict(list)
-    for j in json.loads((REPO / "results" / J1[sysname]).read_text(encoding="utf-8"))["judgments"]:
+    for j in json.loads((HERE / J1[sysname]).read_text(encoding="utf-8"))["judgments"]:
         if j.get("ok"): acc[f"{j['query_id']}|{j['doc_id']}"].append(j["score"])
     return {k: float(np.mean(v)) for k, v in acc.items()}
 def dz(diff): sd = diff.std(ddof=1); return diff.mean() / sd if sd > 0 else float("nan")
@@ -52,9 +52,16 @@ def contrasts(per):
     return res, qs_all
 def fmt(r): return f"n={r['n']:2d} Δ={r['delta']:+.3f} d={r['d']:+.3f} [{r['ci'][0]:+.2f},{r['ci'][1]:+.2f}] p_t={r['p_t']:.4f} p_holm10={r['p_holm10']:.4f} p_w={r['p_w']:.4f}"
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("variant"); ap.add_argument("--subsample20", action="store_true"); ap.add_argument("--judge-file", default=None, help="judge file to analyze (default: results/judge_rendering_<variant>_20260916.json)"); ap.add_argument("--out-prefix", default=None, help="output path prefix (default: results/analysis_rendering_<variant>_20260916)"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("variant"); ap.add_argument("--subsample20", action="store_true"); ap.add_argument("--judge-file", default=None, help="judge file to analyze (default: results/judge_rendering_<variant>_2518.json)"); ap.add_argument("--out-prefix", default=None, help="output path prefix (default: results/analysis_rendering_<variant>_2518)")
+    ap.add_argument("--retrieval", default=None, help="explicit retrieval files: solar=...,e5=...,bm25=... (names in results/)")
+    ap.add_argument("--r1", default=None, help="explicit summary-card judge files: solar=...,e5=...,bm25=... (names in results/)"); a = ap.parse_args()
+    if (a.retrieval or a.r1) and not (a.judge_file and a.out_prefix):
+        ap.error("--judge-file and --out-prefix are required with --retrieval/--r1")
+    if a.retrieval: RET.update(dict(kv.split("=", 1) for kv in a.retrieval.split(",")))
+    if a.r1: J1.update(dict(kv.split("=", 1) for kv in a.r1.split(",")))
+    print(f"files: retrieval {RET} | R1 {J1}")
     variant, sub = a.variant, a.subsample20; tag = f"{variant}{'_sub20' if sub else ''}"
-    jf = Path(a.judge_file) if a.judge_file else HERE / f"judge_rendering_{tag}_20260916.json"; op = Path(a.out_prefix) if a.out_prefix else HERE / f"analysis_rendering_{tag}_20260916"
+    jf = Path(a.judge_file) if a.judge_file else HERE / f"judge_rendering_{tag}_2518.json"; op = Path(a.out_prefix) if a.out_prefix else HERE / f"analysis_rendering_{tag}_2518"
     vp_all = json.loads(jf.read_text(encoding="utf-8"))["pairs"]
     vp = {k: v["score"] for k, v in vp_all.items() if v.get("ok")}; nfail = sum(1 for v in vp_all.values() if not v.get("ok"))
     qfilter = {k.split("|")[0] for k in vp_all} if sub else None

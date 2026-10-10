@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Stage-level scoring: build the per-condition segment file (Appendix, stage-level analysis).
+"""Stage-level scoring: build the per-condition segment file (stage-level analysis).
 
 Reads only summary/stage columns from data/processed (the full-text column is
 excluded at load time and never read). Requires the withheld tagged CSVs; see

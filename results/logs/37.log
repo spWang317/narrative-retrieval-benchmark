@@ -1,0 +1,148 @@
+files: judge {'solar': 'judge_judge_full_n91_20261011_013825.json', 'e5': 'judge_judge_full_n91_e5_20261011_013943.json', 'bm25': 'judge_judge_full_n91_bm25_20261011_014012.json'} | retrieval {'solar': 'retrieval_full_n91_pure_20261011_010640.json', 'e5': 'retrieval_e5_n91_20261011_010640.json', 'bm25': 'retrieval_bm25_n91_20261011_010640.json'}
+query subgroup re-analysis — cut sizes {'all': 91, 'cat_narrative': 26, 'narrtype_specified': 56, 'exploratory_structure_adjacent': 29} (descriptive; no multiplicity correction across subsets)
+solar judge all                E-D n=91 Δ=+0.147 d=+0.126 p_t=0.233 p_w=0.261
+solar judge all                D-C n=91 Δ=-0.055 d=-0.045 p_t=0.670 p_w=0.718
+solar judge all                E-C n=91 Δ=+0.092 d=+0.078 p_t=0.461 p_w=0.454
+solar judge cat_narrative      E-D n=26 Δ=-0.179 d=-0.169 p_t=0.396 p_w=0.398
+solar judge cat_narrative      D-C n=26 Δ=+0.154 d=+0.149 p_t=0.455 p_w=0.386
+solar judge cat_narrative      E-C n=26 Δ=-0.026 d=-0.019 p_t=0.922 p_w=0.889
+solar judge narrtype_specified E-D n=56 Δ=+0.137 d=+0.112 p_t=0.406 p_w=0.475
+solar judge narrtype_specified D-C n=56 Δ=-0.119 d=-0.087 p_t=0.516 p_w=0.721
+solar judge narrtype_specified E-C n=56 Δ=+0.018 d=+0.014 p_t=0.917 p_w=0.878
+solar judge exploratory_structure_adjacent E-D n=29 Δ=+0.161 d=+0.134 p_t=0.475 p_w=0.466
+solar judge exploratory_structure_adjacent D-C n=29 Δ=-0.126 d=-0.110 p_t=0.559 p_w=0.558
+solar judge exploratory_structure_adjacent E-C n=29 Δ=+0.034 d=+0.031 p_t=0.868 p_w=0.909
+solar P@3   all                E-D n=91 Δ=+0.048 d=+0.186 p_t=0.080 p_w=0.245
+solar P@3   all                D-C n=91 Δ=-0.007 d=-0.026 p_t=0.801 p_w=0.660
+solar P@3   all                E-C n=91 Δ=+0.040 d=+0.144 p_t=0.174 p_w=0.393
+solar P@3   cat_narrative      E-D n=26 Δ=+0.064 d=+0.226 p_t=0.259 p_w=0.272
+solar P@3   cat_narrative      D-C n=26 Δ=-0.013 d=-0.064 p_t=0.746 p_w=0.739
+solar P@3   cat_narrative      E-C n=26 Δ=+0.051 d=+0.184 p_t=0.356 p_w=0.380
+solar P@3   narrtype_specified E-D n=56 Δ=+0.065 d=+0.262 p_t=0.055 p_w=0.059
+solar P@3   narrtype_specified D-C n=56 Δ=-0.012 d=-0.054 p_t=0.687 p_w=0.812
+solar P@3   narrtype_specified E-C n=56 Δ=+0.054 d=+0.200 p_t=0.140 p_w=0.192
+solar P@3   exploratory_structure_adjacent E-D n=29 Δ=+0.103 d=+0.348 p_t=0.071 p_w=0.078
+solar P@3   exploratory_structure_adjacent D-C n=29 Δ=-0.023 d=-0.106 p_t=0.573 p_w=0.755
+solar P@3   exploratory_structure_adjacent E-C n=29 Δ=+0.080 d=+0.277 p_t=0.147 p_w=0.138
+e5    judge all                E-D n=91 Δ=-0.293 d=-0.258 p_t=0.016 p_w=0.007
+e5    judge all                D-C n=91 Δ=+0.707 d=+0.556 p_t=0.000 p_w=0.000
+e5    judge all                E-C n=91 Δ=+0.414 d=+0.330 p_t=0.002 p_w=0.003
+e5    judge cat_narrative      E-D n=26 Δ=-0.282 d=-0.251 p_t=0.212 p_w=0.037
+e5    judge cat_narrative      D-C n=26 Δ=+0.808 d=+0.860 p_t=0.000 p_w=0.000
+e5    judge cat_narrative      E-C n=26 Δ=+0.526 d=+0.611 p_t=0.005 p_w=0.009
+e5    judge narrtype_specified E-D n=56 Δ=-0.238 d=-0.231 p_t=0.089 p_w=0.036
+e5    judge narrtype_specified D-C n=56 Δ=+0.595 d=+0.497 p_t=0.000 p_w=0.000
+e5    judge narrtype_specified E-C n=56 Δ=+0.357 d=+0.321 p_t=0.020 p_w=0.013
+e5    judge exploratory_structure_adjacent E-D n=29 Δ=-0.471 d=-0.515 p_t=0.010 p_w=0.012
+e5    judge exploratory_structure_adjacent D-C n=29 Δ=+0.908 d=+0.881 p_t=0.000 p_w=0.000
+e5    judge exploratory_structure_adjacent E-C n=29 Δ=+0.437 d=+0.416 p_t=0.033 p_w=0.049
+e5    P@3   all                E-D n=91 Δ=-0.037 d=-0.163 p_t=0.123 p_w=0.125
+e5    P@3   all                D-C n=91 Δ=+0.059 d=+0.248 p_t=0.020 p_w=0.015
+e5    P@3   all                E-C n=91 Δ=+0.022 d=+0.093 p_t=0.379 p_w=0.311
+e5    P@3   cat_narrative      E-D n=26 Δ=-0.038 d=-0.177 p_t=0.376 p_w=0.366
+e5    P@3   cat_narrative      D-C n=26 Δ=+0.051 d=+0.228 p_t=0.256 p_w=0.248
+e5    P@3   cat_narrative      E-C n=26 Δ=+0.013 d=+0.073 p_t=0.713 p_w=0.705
+e5    P@3   narrtype_specified E-D n=56 Δ=-0.036 d=-0.181 p_t=0.182 p_w=0.180
+e5    P@3   narrtype_specified D-C n=56 Δ=+0.048 d=+0.232 p_t=0.088 p_w=0.071
+e5    P@3   narrtype_specified E-C n=56 Δ=+0.012 d=+0.063 p_t=0.642 p_w=0.539
+e5    P@3   exploratory_structure_adjacent E-D n=29 Δ=-0.092 d=-0.523 p_t=0.009 p_w=0.011
+e5    P@3   exploratory_structure_adjacent D-C n=29 Δ=+0.103 d=+0.573 p_t=0.005 p_w=0.008
+e5    P@3   exploratory_structure_adjacent E-C n=29 Δ=+0.011 d=+0.061 p_t=0.745 p_w=0.564
+bm25  judge all                E-D n=91 Δ=-0.011 d=-0.007 p_t=0.946 p_w=0.901
+bm25  judge all                D-C n=91 Δ=+0.088 d=+0.063 p_t=0.547 p_w=0.540
+bm25  judge all                E-C n=91 Δ=+0.077 d=+0.051 p_t=0.629 p_w=0.751
+bm25  judge cat_narrative      E-D n=26 Δ=-0.179 d=-0.105 p_t=0.597 p_w=0.659
+bm25  judge cat_narrative      D-C n=26 Δ=+0.103 d=+0.060 p_t=0.761 p_w=0.974
+bm25  judge cat_narrative      E-C n=26 Δ=-0.077 d=-0.049 p_t=0.804 p_w=0.794
+bm25  judge narrtype_specified E-D n=56 Δ=+0.048 d=+0.028 p_t=0.832 p_w=0.960
+bm25  judge narrtype_specified D-C n=56 Δ=+0.131 d=+0.090 p_t=0.502 p_w=0.605
+bm25  judge narrtype_specified E-C n=56 Δ=+0.179 d=+0.110 p_t=0.416 p_w=0.532
+bm25  judge exploratory_structure_adjacent E-D n=29 Δ=+0.161 d=+0.089 p_t=0.635 p_w=0.829
+bm25  judge exploratory_structure_adjacent D-C n=29 Δ=-0.046 d=-0.028 p_t=0.882 p_w=0.709
+bm25  judge exploratory_structure_adjacent E-C n=29 Δ=+0.115 d=+0.065 p_t=0.728 p_w=0.820
+bm25  P@3   all                E-D n=91 Δ=-0.015 d=-0.063 p_t=0.549 p_w=0.553
+bm25  P@3   all                D-C n=91 Δ=+0.015 d=+0.064 p_t=0.540 p_w=0.348
+bm25  P@3   all                E-C n=91 Δ=-0.000 d=-0.000 p_t=1.000 p_w=0.783
+bm25  P@3   cat_narrative      E-D n=26 Δ=-0.038 d=-0.224 p_t=0.265 p_w=0.197
+bm25  P@3   cat_narrative      D-C n=26 Δ=-0.051 d=-0.210 p_t=0.294 p_w=0.449
+bm25  P@3   cat_narrative      E-C n=26 Δ=-0.090 d=-0.446 p_t=0.032 p_w=0.035
+bm25  P@3   narrtype_specified E-D n=56 Δ=-0.024 d=-0.104 p_t=0.438 p_w=0.355
+bm25  P@3   narrtype_specified D-C n=56 Δ=+0.000 d=+0.000 p_t=1.000 p_w=0.860
+bm25  P@3   narrtype_specified E-C n=56 Δ=-0.024 d=-0.104 p_t=0.438 p_w=0.437
+bm25  P@3   exploratory_structure_adjacent E-D n=29 Δ=+0.011 d=+0.061 p_t=0.745 p_w=0.739
+bm25  P@3   exploratory_structure_adjacent D-C n=29 Δ=-0.046 d=-0.216 p_t=0.255 p_w=0.248
+bm25  P@3   exploratory_structure_adjacent E-C n=29 Δ=-0.034 d=-0.143 p_t=0.448 p_w=0.454
+
+=== full precision (d, p_t, p_w)
+solar judge all                E-D d=+0.125822 p_t=0.233187 p_w=0.260659
+solar judge all                D-C d=-0.044797 p_t=0.670152 p_w=0.717760
+solar judge all                E-C d=+0.077527 p_t=0.461489 p_w=0.453501
+solar judge cat_narrative      E-D d=-0.169444 p_t=0.395802 p_w=0.397956
+solar judge cat_narrative      D-C d=+0.148818 p_t=0.455052 p_w=0.386251
+solar judge cat_narrative      E-C d=-0.019430 p_t=0.921870 p_w=0.889251
+solar judge narrtype_specified E-D d=+0.111854 p_t=0.406195 p_w=0.474586
+solar judge narrtype_specified D-C d=-0.087283 p_t=0.516373 p_w=0.721374
+solar judge narrtype_specified E-C d=+0.014057 p_t=0.916607 p_w=0.878300
+solar judge exploratory_structure_adjacent E-D d=+0.134403 p_t=0.475202 p_w=0.465877
+solar judge exploratory_structure_adjacent D-C d=-0.109689 p_t=0.559464 p_w=0.558289
+solar judge exploratory_structure_adjacent E-C d=+0.031056 p_t=0.868384 p_w=0.908840
+solar P@3   all                E-D d=+0.185909 p_t=0.079535 p_w=0.245428
+solar P@3   all                D-C d=-0.026489 p_t=0.801084 p_w=0.659743
+solar P@3   all                E-C d=+0.143716 p_t=0.173797 p_w=0.393025
+solar P@3   cat_narrative      E-D d=+0.226395 p_t=0.259255 p_w=0.272039
+solar P@3   cat_narrative      D-C d=-0.064240 p_t=0.745971 p_w=0.738883
+solar P@3   cat_narrative      E-C d=+0.184491 p_t=0.355850 p_w=0.380455
+solar P@3   narrtype_specified E-D d=+0.262321 p_t=0.054707 p_w=0.059389
+solar P@3   narrtype_specified D-C d=-0.054146 p_t=0.686909 p_w=0.811729
+solar P@3   narrtype_specified E-C d=+0.199891 p_t=0.140409 p_w=0.192365
+solar P@3   exploratory_structure_adjacent E-D d=+0.348481 p_t=0.071027 p_w=0.077554
+solar P@3   exploratory_structure_adjacent D-C d=-0.105957 p_t=0.572824 p_w=0.755123
+solar P@3   exploratory_structure_adjacent E-C d=+0.276684 p_t=0.147407 p_w=0.138315
+e5    judge all                E-D d=-0.258407 p_t=0.015597 p_w=0.006628
+e5    judge all                D-C d=+0.555552 p_t=0.000001 p_w=0.000000
+e5    judge all                E-C d=+0.329699 p_t=0.002250 p_w=0.002603
+e5    judge cat_narrative      E-D d=-0.251322 p_t=0.211778 p_w=0.037023
+e5    judge cat_narrative      D-C d=+0.860251 p_t=0.000183 p_w=0.000414
+e5    judge cat_narrative      E-C d=+0.611328 p_t=0.004549 p_w=0.008956
+e5    judge narrtype_specified E-D d=-0.231098 p_t=0.089350 p_w=0.035598
+e5    judge narrtype_specified D-C d=+0.497209 p_t=0.000468 p_w=0.000168
+e5    judge narrtype_specified E-C d=+0.320746 p_t=0.019796 p_w=0.013235
+e5    judge exploratory_structure_adjacent E-D d=-0.514977 p_t=0.009764 p_w=0.011806
+e5    judge exploratory_structure_adjacent D-C d=+0.880863 p_t=0.000056 p_w=0.000124
+e5    judge exploratory_structure_adjacent E-C d=+0.415701 p_t=0.033311 p_w=0.049016
+e5    P@3   all                E-D d=-0.163009 p_t=0.123453 p_w=0.124814
+e5    P@3   all                D-C d=+0.248138 p_t=0.020072 p_w=0.015325
+e5    P@3   all                E-C d=+0.092625 p_t=0.379274 p_w=0.311137
+e5    P@3   cat_narrative      E-D d=-0.176752 p_t=0.376050 p_w=0.365712
+e5    P@3   cat_narrative      D-C d=+0.227980 p_t=0.256019 p_w=0.248213
+e5    P@3   cat_narrative      E-C d=+0.072886 p_t=0.713287 p_w=0.705457
+e5    P@3   narrtype_specified E-D d=-0.180603 p_t=0.182066 p_w=0.179712
+e5    P@3   narrtype_specified D-C d=+0.231983 p_t=0.088163 p_w=0.070950
+e5    P@3   narrtype_specified E-C d=+0.062553 p_t=0.641558 p_w=0.538637
+e5    P@3   exploratory_structure_adjacent E-D d=-0.522897 p_t=0.008811 p_w=0.011412
+e5    P@3   exploratory_structure_adjacent D-C d=+0.573237 p_t=0.004525 p_w=0.007526
+e5    P@3   exploratory_structure_adjacent E-C d=+0.060939 p_t=0.745228 p_w=0.563703
+bm25  judge all                E-D d=-0.007162 p_t=0.945681 p_w=0.900633
+bm25  judge all                D-C d=+0.063354 p_t=0.547125 p_w=0.539733
+bm25  judge all                E-C d=+0.050870 p_t=0.628666 p_w=0.750526
+bm25  judge cat_narrative      E-D d=-0.105080 p_t=0.596829 p_w=0.658979
+bm25  judge cat_narrative      D-C d=+0.060272 p_t=0.761139 p_w=0.974077
+bm25  judge cat_narrative      E-C d=-0.049173 p_t=0.804070 p_w=0.794033
+bm25  judge narrtype_specified E-D d=+0.028429 p_t=0.832317 p_w=0.960298
+bm25  judge narrtype_specified D-C d=+0.090372 p_t=0.501696 p_w=0.604577
+bm25  judge narrtype_specified E-C d=+0.109521 p_t=0.415992 p_w=0.532052
+bm25  judge exploratory_structure_adjacent E-D d=+0.089032 p_t=0.635341 p_w=0.829447
+bm25  judge exploratory_structure_adjacent D-C d=-0.027918 p_t=0.881571 p_w=0.708719
+bm25  judge exploratory_structure_adjacent E-C d=+0.065227 p_t=0.728026 p_w=0.820047
+bm25  P@3   all                E-D d=-0.062992 p_t=0.549416 p_w=0.552522
+bm25  P@3   all                D-C d=+0.064480 p_t=0.540040 p_w=0.347646
+bm25  P@3   all                E-C d=-0.000000 p_t=1.000000 p_w=0.782500
+bm25  P@3   cat_narrative      E-D d=-0.223657 p_t=0.264916 p_w=0.197466
+bm25  P@3   cat_narrative      D-C d=-0.210259 p_t=0.293910 p_w=0.448677
+bm25  P@3   cat_narrative      E-C d=-0.445869 p_t=0.031846 p_w=0.034808
+bm25  P@3   narrtype_specified E-D d=-0.104464 p_t=0.437722 p_w=0.355116
+bm25  P@3   narrtype_specified D-C d=+0.000000 p_t=1.000000 p_w=0.860156
+bm25  P@3   narrtype_specified E-C d=-0.104464 p_t=0.437722 p_w=0.436506
+bm25  P@3   exploratory_structure_adjacent E-D d=+0.060939 p_t=0.745228 p_w=0.738883
+bm25  P@3   exploratory_structure_adjacent D-C d=-0.215710 p_t=0.255190 p_w=0.248213
+bm25  P@3   exploratory_structure_adjacent E-C d=-0.142822 p_t=0.448260 p_w=0.453695

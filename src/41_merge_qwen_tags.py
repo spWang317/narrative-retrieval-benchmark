@@ -22,5 +22,5 @@ for _, r in pub.iterrows():
     else: rows.append({"doc_id": r["doc_id"], "worldview": r["worldview"], "narrative_type": ",".join(norm(r["narrative_type"])), "emotion": ",".join(norm(r["emotion"])), "source": "solar_fallback"})
 out = pd.DataFrame(rows); out.to_csv(HERE / "qwen_tags_20260917.csv", index=False)
 nf = (out["source"] == "solar_fallback").sum()
-assert nf / len(out) <= 0.05, f"fallback rate {nf / len(out):.1%} exceeds the pre-registered 5% ceiling; stop and reconsider"
+assert nf / len(out) <= 0.05, f"fallback rate {nf / len(out):.1%} exceeds the 5% ceiling"
 print(f"{len(out)} works; qwen {len(out) - nf}; solar_fallback {nf} ({nf / len(out):.1%}); empty narrative {(out['narrative_type'] == '').sum()}; empty emotion {(out['emotion'] == '').sum()}")

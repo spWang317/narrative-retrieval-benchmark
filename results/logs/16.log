@@ -1,0 +1,61 @@
+===========================================================================
+RERANKER ROBUSTNESS ANALYSIS (three retrieval systems)
+===========================================================================
+  [ok] original (solar): results/judge_judge_full_n91_20261011_013825.json
+  [ok] original (e5): results/judge_judge_full_n91_e5_20261011_013943.json
+  [ok] original (bm25): results/judge_judge_full_n91_bm25_20261011_014012.json
+  [ok] reranked (solar): results/judge_reranked_solar_20261011_014028.json
+  [ok] reranked (e5): results/judge_reranked_e5_20261011_014204.json
+  [ok] reranked (bm25): results/judge_reranked_bm25_20261011_014558.json
+
+===========================================================================
+Side-by-side: paired t-tests on per-query mean judge scores
+Format: Cohen d (p-value) + significance marker
+===========================================================================
+
+[SOLAR]
+  Contrast               Original                   Reranked                         Δd
+                         d (p)                      d (p)                              
+  ----------------------------------------------------------------------------------
+  E-D (cultural)         +0.13 (0.233)              +0.01 (0.891)                 -0.11
+  E-C (structure)        +0.08 (0.461)              +0.07 (0.498)                 -0.01
+  D-C (structure)        -0.04 (0.670)              +0.07 (0.510)                 +0.11
+  B-A (compression)      +0.67 (<1e-5)***           +0.88 (<1e-5)***              +0.21
+  C-A (compression)      +0.63 (<1e-5)***           +0.47 (<1e-3)***              -0.17
+  C-B (elaboration)      -0.22 (0.042)*             -0.53 (<1e-5)***              -0.32
+
+[E5]
+  Contrast               Original                   Reranked                         Δd
+                         d (p)                      d (p)                              
+  ----------------------------------------------------------------------------------
+  E-D (cultural)         -0.26 (0.016)*             -0.17 (0.116)                 +0.09
+  E-C (structure)        +0.33 (0.002)**            +0.38 (<1e-3)***              +0.05
+  D-C (structure)        +0.56 (<1e-5)***           +0.48 (<1e-3)***              -0.08
+  B-A (compression)      +1.30 (<1e-5)***           +0.94 (<1e-5)***              -0.35
+  C-A (compression)      +0.70 (<1e-5)***           +0.47 (<1e-3)***              -0.22
+  C-B (elaboration)      -0.90 (<1e-5)***           -0.48 (<1e-3)***              +0.41
+
+[BM25]
+  Contrast               Original                   Reranked                         Δd
+                         d (p)                      d (p)                              
+  ----------------------------------------------------------------------------------
+  E-D (cultural)         -0.01 (0.946)              -0.11 (0.284)                 -0.11
+  E-C (structure)        +0.05 (0.629)              +0.08 (0.436)                 +0.03
+  D-C (structure)        +0.06 (0.547)              +0.20 (0.061)                 +0.14
+  B-A (compression)      +0.35 (0.001)**            +0.44 (<1e-3)***              +0.10
+  C-A (compression)      +0.13 (0.212)              +0.19 (0.068)                 +0.06
+  C-B (elaboration)      -0.24 (0.025)*             -0.26 (0.014)*                -0.02
+
+===========================================================================
+RERANKING TABLE (reranked contrasts per system)
+===========================================================================
+
+Contrast               Solar              mE5                BM25              
+                       d (p)              d (p)              d (p)             
+----------------------------------------------------------------------------
+E-D (cultural)         +0.01 (0.891)      -0.17 (0.116)      -0.11 (0.284)     
+E-C (structure)        +0.07 (0.498)      +0.38 (<1e-3)***   +0.08 (0.436)     
+D-C (structure)        +0.07 (0.510)      +0.48 (<1e-3)***   +0.20 (0.061)     
+B-A (compression)      +0.88 (<1e-5)***   +0.94 (<1e-5)***   +0.44 (<1e-3)***  
+
+[Save] results/reranker_analysis_20261011_015600.json

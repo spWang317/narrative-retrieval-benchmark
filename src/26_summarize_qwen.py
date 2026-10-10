@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Qwen2.5 D/E stage summarization over the full stage-complete corpus (Appendix H).
+"""Qwen2.5 D/E stage summarization over the full stage-complete corpus.
 
 Prompts, temperature (0.2), max_new_tokens (800 D / 700 E), input caps
 (7500 D / 8000 E chars), >=3-char validation, and <=3 retry rounds mirror the

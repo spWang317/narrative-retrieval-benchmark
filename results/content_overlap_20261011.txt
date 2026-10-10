@@ -1,0 +1,6 @@
+n works 2518
+char1-4 TF-IDF cosine: C-D 0.400 (sd 0.084) | C-E 0.404 | D-E 0.506 | C vs other work's D (permutation baseline, 10 runs) 0.024 ± 0.000
+content-token Jaccard is a lower bound (eojeol tokens, no morphological analysis); 2-char stem-truncated Jaccard: C-D 0.307 | C-E 0.311 | D-E 0.379
+content-token Jaccard: C-D 0.201 | C-E 0.207 | D-E 0.280
+coverage of C tokens in D 0.335 | in E 0.320; coverage of D tokens in C 0.335
+mean chars: C 313 D-stages 327 E-stages 279

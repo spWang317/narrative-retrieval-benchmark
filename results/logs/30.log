@@ -1,0 +1,22 @@
+corpus restricted to 2518 works (analysis_corpus_ids.txt, sha256 efa9e5e9ff4a68f9b4c3d35d26ac839d3cf1b583f5bb3dd362cbc6f7cf0770d7)
+=== Solar (N=2518)
+  cos(D,E) same-work  mean=0.8607 sd=0.0365
+  cos(D,C) same-work  mean=0.8127
+  cos(E,C) same-work  mean=0.8312
+  cos(D_i,E_j) cross-work baseline mean=0.3921
+  paired margins: DE-DC=+0.0479, DE-EC=+0.0295
+  works where a schema summary is closer to flat control: 29.1%
+  works where a schema summary is closer to flat control (count): 732/2518 = 29.0707%
+  cos(D,E) >= 0.95: 0.0%   >= 0.99: 0.0%
+=== mE5 (N=2518)
+  cos(D,E) same-work  mean=0.9641 sd=0.0104
+  cos(D,C) same-work  mean=0.9558
+  cos(E,C) same-work  mean=0.9538
+  cos(D_i,E_j) cross-work baseline mean=0.8290
+  paired margins: DE-DC=+0.0084, DE-EC=+0.0103
+  works where a schema summary is closer to flat control: 32.5%
+  works where a schema summary is closer to flat control (count): 819/2518 = 32.5258%
+  cos(D,E) >= 0.95: 91.3%   >= 0.99: 0.0%
+stage-complete works: 2518
+=== lexical (char 1-4 gram TF-IDF, schema labels excluded)
+  same-work D-E 0.643  D-C 0.548  E-C 0.550  cross-work 0.129  string-identical 0/2518

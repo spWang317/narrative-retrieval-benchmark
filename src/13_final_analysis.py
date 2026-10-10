@@ -7,12 +7,12 @@ files, then reports:
   - Per-system mean judge score per condition (from judge files)
   - Per-system paired t-tests on per-query mean judge scores,
     for 6 key contrasts: E-D, E-C, D-C, B-A, C-A, C-B
-  - Cross-system consistency check for the cultural null (E-D) and
-    the compression effect (B-A, C-A, C-B)
+  - Cross-system consistency check for the schema contrast (E-D) and
+    the length contrasts (B-A, C-A, C-B)
   - A JSON summary under results/final_summary_<TS>.json
 
-This script reproduces the numbers reported in Tables 1 and 2
-(`tab:paired-judge`) of the paper.
+This script reproduces the numbers reported in the paired-test tables
+of the paper.
 
 Usage:
   python src/13_final_analysis.py
@@ -62,6 +62,17 @@ RETRIEVAL_PATTERNS = {
     'e5':    'results/retrieval_e5_n91_*.json',
     'bm25':  'results/retrieval_bm25_n91_*.json',
 }
+
+
+def load_path(path):
+    """Load an explicitly named file."""
+    with open(path, 'r', encoding='utf-8') as f:
+        return json.load(f), path
+
+
+def parse_files(arg):
+    """'solar=path,e5=path,bm25=path' -> dict."""
+    return dict(kv.split('=', 1) for kv in arg.split(',')) if arg else {}
 
 
 def load_latest(pattern):
@@ -254,11 +265,11 @@ def print_consistency_checks(judge_per_q):
     print('=' * 75)
 
     for label, contrast_names in [
-        ('Cultural null (E-D)',
+        ('Schema contrast (E-D)',
          ['E-D (cultural)']),
         ('Structure vs flat (encoder-dependent)',
          ['E-C (structure)', 'D-C (structure)']),
-        ('Compression (should be significant on every system)',
+        ('Length contrasts',
          ['B-A (compression)', 'C-A (compression)', 'C-B (elaboration)']),
     ]:
         print(f'\n{label}')
@@ -272,7 +283,7 @@ def print_consistency_checks(judge_per_q):
                 res = paired_test(per_q, c1, c2)
                 if not res:
                     continue
-                marker = 'sig' if res['p'] < 0.05 else 'null'
+                marker = 'sig' if res['p'] < 0.05 else 'n.s.'
                 print(f"    {sys_name:<6} d={res['d']:+.3f}, "
                       f"p={fmt_p(res['p'])}  [{marker}]")
 
@@ -322,7 +333,10 @@ def build_summary(judge_per_q, retrieval_per_q, judge_paths, retrieval_paths):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out_dir', default='results/')
+    parser.add_argument('--judge', default=None, help='explicit judge files: solar=...,e5=...,bm25=...')
+    parser.add_argument('--retrieval', default=None, help='explicit retrieval files: solar=...,e5=...,bm25=...')
     args = parser.parse_args()
+    judge_files, retrieval_files = parse_files(args.judge), parse_files(args.retrieval)
 
     Path(args.out_dir).mkdir(parents=True, exist_ok=True)
 
@@ -334,7 +348,7 @@ def main():
     judge_data = {}
     judge_paths = {}
     for sys_name, pat in JUDGE_PATTERNS.items():
-        d, p = load_latest(pat)
+        d, p = load_path(judge_files[sys_name]) if sys_name in judge_files else load_latest(pat)
         judge_data[sys_name] = d
         judge_paths[sys_name] = p
         status = '[ok]' if d else '[--]'
@@ -344,7 +358,7 @@ def main():
     retrieval_data = {}
     retrieval_paths = {}
     for sys_name, pat in RETRIEVAL_PATTERNS.items():
-        d, p = load_latest(pat)
+        d, p = load_path(retrieval_files[sys_name]) if sys_name in retrieval_files else load_latest(pat)
         retrieval_data[sys_name] = d
         retrieval_paths[sys_name] = p
         status = '[ok]' if d else '[--]'
@@ -364,6 +378,18 @@ def main():
     print_judge_table(judge_per_q)
     print_paired_tests(judge_per_q)
     print_consistency_checks(judge_per_q)
+
+    print('\n' + '=' * 75)
+    print('Full precision: judgment-level d and paired t p per system and contrast')
+    print('=' * 75)
+    for sys_name in ['solar', 'e5', 'bm25']:
+        per_q = judge_per_q.get(sys_name)
+        if not per_q:
+            continue
+        for c1, c2, desc in CONTRASTS:
+            res = paired_test(per_q, c1, c2)
+            if res:
+                print(f"  {sys_name:<6} {desc:<20} d={res['d']:+.6f} p={res['p']:.6g} p_w={res['p_wilcoxon']:.6g}")
 
     # Save summary
     summary = build_summary(

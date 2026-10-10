@@ -2,7 +2,7 @@
 16_reranker_analysis.py — Paired t-tests on reranked judge scores per system.
 
 Mirrors 13_final_analysis.py exactly, but for reranked judge data.
-Produces the numerical values for the Appendix G table (Table 7) in the paper.
+Produces the numerical values for the reranking table in the paper.
 
 Output:
   - stdout: per-system paired tests (original vs reranked)
@@ -246,13 +246,13 @@ def build_summary_dict(per_q_orig_all, per_q_rer_all):
     return out
 
 
-def print_appendix_d_table(per_q_rer_all):
-    """Compact table for the Appendix G table (Table 7) - ready to paste into LaTeX."""
+def print_reranking_table(per_q_rer_all):
+    """Compact table of the reranked contrasts per system."""
     print('\n' + '=' * 75)
-    print('APPENDIX G TABLE (paste-ready: reranked contrasts per system)')
+    print('RERANKING TABLE (reranked contrasts per system)')
     print('=' * 75)
 
-    # Key contrasts for Appendix G (focus on null + compression)
+    # Contrasts shown in the reranking table
     key_contrasts = [
         ('E', 'D', 'E-D (cultural)'),
         ('E', 'C', 'E-C (structure)'),
@@ -288,7 +288,15 @@ def print_appendix_d_table(per_q_rer_all):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out_dir', default='results/')
+    parser.add_argument('--orig', default=None, help='explicit first-stage judge files: solar=...,e5=...,bm25=...')
+    parser.add_argument('--reranked', default=None, help='explicit reranked judge files: solar=...,e5=...,bm25=...')
     args = parser.parse_args()
+    explicit = {'orig': dict(kv.split('=', 1) for kv in args.orig.split(',')) if args.orig else {},
+                'rer': dict(kv.split('=', 1) for kv in args.reranked.split(',')) if args.reranked else {}}
+
+    def load_named(path):
+        with open(path, 'r', encoding='utf-8') as f:
+            return json.load(f), path
 
     Path(args.out_dir).mkdir(parents=True, exist_ok=True)
 
@@ -300,7 +308,7 @@ def main():
     orig_data = {}
     orig_paths = {}
     for sys_name, pat in ORIGINAL_JUDGE_PATTERNS.items():
-        d, p = load_latest(pat)
+        d, p = load_named(explicit['orig'][sys_name]) if sys_name in explicit['orig'] else load_latest(pat)
         orig_data[sys_name] = d
         orig_paths[sys_name] = p
         status = '[ok]' if d else '[--]'
@@ -310,7 +318,7 @@ def main():
     rer_data = {}
     rer_paths = {}
     for sys_name, pat in RERANKED_JUDGE_PATTERNS.items():
-        d, p = load_latest(pat)
+        d, p = load_named(explicit['rer'][sys_name]) if sys_name in explicit['rer'] else load_latest(pat)
         rer_data[sys_name] = d
         rer_paths[sys_name] = p
         status = '[ok]' if d else '[--]'
@@ -338,8 +346,8 @@ def main():
             per_q_rer_all.get(sys_name),
         )
 
-    # Compact Appendix G table
-    print_appendix_d_table(per_q_rer_all)
+    # Compact reranking table
+    print_reranking_table(per_q_rer_all)
 
     # Save JSON summary
     summary = build_summary_dict(per_q_orig_all, per_q_rer_all)
@@ -355,19 +363,6 @@ def main():
             'per_system': summary,
         }, f, ensure_ascii=False, indent=2)
     print(f'\n[Save] {out_path}')
-
-    print('\n' + '=' * 75)
-    print('Interpretation guide')
-    print('=' * 75)
-    print('''
-  - If E-D remains non-significant on all 3 systems under reranking:
-      → cultural null replicates under cross-encoder paradigm.
-  - If E-C / D-C pattern matches main analysis (null on Solar/BM25,
-    significant on mE5): structure-vs-flat encoder-dependence replicates.
-  - If B-A remains large + significant on all 3 systems:
-      → compression positive control replicates; pipeline detects effects
-        of this size under reranking too.
-''')
 
 
 if __name__ == '__main__':

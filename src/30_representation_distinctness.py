@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Representation-level schema distinctness (Appendix H).
+"""Representation-level schema distinctness.
 
 Computes (1) same-work pairwise cosines between the C/D/E summary embeddings
 (D-E vs. the flat-control calibration D-C / E-C, and the cross-work baseline)
@@ -11,7 +11,7 @@ Requires withheld artifacts (see Data Availability): the Chroma embedding
 indexes for (1) and the tagged CSVs for (2). Released so the analysis is
 auditable; it cannot be run from the public release alone.
 
-Optional: --figure also renders the Appendix H figure (adds a per-query D-E
+Optional: --figure also renders the distinctness figure (adds a per-query D-E
 top-3 overlap panel computed from the released retrieval files).
 """
 import pickle
@@ -22,6 +22,9 @@ import hnswlib
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+CORPUS = None  # analysis corpus ids (set in __main__ from --corpus_ids); None keeps every indexed work
+FIGURE_RETRIEVAL = {}  # explicit retrieval files for panel (c): Solar=..., mE5=..., BM25=...
+FIGURE_OUT = None  # explicit figure path (required with explicit retrieval files)
 DBS = {
     "Solar": (ROOT / "chroma_db_solar", 4096),
     "mE5": (ROOT / "chroma_db_e5", 1024),
@@ -55,7 +58,7 @@ def load_condition(base: Path, dim: int, name: str) -> dict:
 def main():
     for system, (base, dim) in DBS.items():
         data = {c: load_condition(base, dim, f"novels_{c}") for c in "CDE"}
-        common = sorted(set.intersection(*[set(v) for v in data.values()]))
+        common = sorted(set.intersection(*[set(v) for v in data.values()]) & (CORPUS if CORPUS is not None else set.union(*[set(v) for v in data.values()])))
         M = {c: np.stack([data[c][i] for i in common]) for c in "CDE"}
         de = np.sum(M["D"] * M["E"], axis=1)
         dc = np.sum(M["D"] * M["C"], axis=1)
@@ -70,6 +73,7 @@ def main():
         print(f"  cos(D_i,E_j) cross-work baseline mean={cross.mean():.4f}")
         print(f"  paired margins: DE-DC={float((de-dc).mean()):+.4f}, DE-EC={float((de-ec).mean()):+.4f}")
         print(f"  works where a schema summary is closer to flat control: {closer_to_control*100:.1f}%")
+        print(f"  works where a schema summary is closer to flat control (count): {int((de <= np.maximum(dc, ec)).sum())}/{len(common)} = {closer_to_control*100:.4f}%")
         print(f"  cos(D,E) >= 0.95: {(de>=0.95).mean()*100:.1f}%   >= 0.99: {(de>=0.99).mean()*100:.1f}%")
 
 
@@ -94,8 +98,12 @@ def load():
     df = gi.merge(fr, on=["isbn", "order"]).merge(fl, on=["isbn", "order"])
     for c in STAGES_D + STAGES_E + ["한줄요약", "flat_summary"]:
         df[c] = df[c].fillna("").astype(str).str.strip()
-    return df[df[STAGES_D + STAGES_E].apply(
+    df = df[df[STAGES_D + STAGES_E].apply(
         lambda r: all(len(v) >= 3 for v in r), axis=1)].reset_index(drop=True)
+    if CORPUS is not None:
+        doc = df["isbn"].astype(str) + "_" + df["order"].astype(str)
+        df = df[doc.isin(CORPUS)].reset_index(drop=True)
+    return df
 
 
 def fields(df, with_prefix=True, with_labels=False):
@@ -133,10 +141,10 @@ def render_figure():
     import json
     from collections import Counter
 
-    retrieval_files = {
-        "Solar": ROOT / "results" / "retrieval_full_n91_pure_20260429_175845.json",
-        "mE5": ROOT / "results" / "retrieval_e5_n91_20260429_175903.json",
-        "BM25": ROOT / "results" / "retrieval_bm25_n91_20260429_175910.json",
+    retrieval_files = FIGURE_RETRIEVAL or {
+        "Solar": ROOT / "results" / "retrieval_full_n91_pure_20261011_010640.json",
+        "mE5": ROOT / "results" / "retrieval_e5_n91_20261011_010640.json",
+        "BM25": ROOT / "results" / "retrieval_bm25_n91_20261011_010640.json",
     }
 
     def overlap_counts(fp):
@@ -152,7 +160,7 @@ def render_figure():
     bins = np.linspace(0, 1, 51)
     for ax, (system, (base, dim)) in zip(axes[:2], DBS.items()):
         data = {c: load_condition(base, dim, f"novels_{c}") for c in "CDE"}
-        common = sorted(set.intersection(*[set(v) for v in data.values()]))
+        common = sorted(set.intersection(*[set(v) for v in data.values()]) & (CORPUS if CORPUS is not None else set.union(*[set(v) for v in data.values()])))
         M = {c: np.stack([data[c][i] for i in common]) for c in "CDE"}
         de = np.sum(M["D"] * M["E"], axis=1)
         dc = np.sum(M["D"] * M["C"], axis=1)
@@ -186,9 +194,9 @@ def render_figure():
     ax.tick_params(labelsize=7)
     ax.legend(fontsize=6.5, frameon=False)
     fig.tight_layout()
-    out = ROOT / "fig_distinctness.pdf"
+    out = FIGURE_OUT or ROOT / "fig_distinctness.pdf"
     fig.savefig(out, bbox_inches="tight")
-    print(f"wrote {out}")
+    print(f"wrote {out.name}")
 
 
 def lexical_level():
@@ -206,7 +214,21 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--figure", action="store_true")
+    ap.add_argument("--corpus_ids", default=str(ROOT / "data" / "public" / "analysis_corpus_ids.txt"),
+                    help="restrict to these works ('' = all indexed works)")
+    ap.add_argument("--figure_retrieval", default=None, help="panel (c) files: Solar=...,mE5=...,BM25=...")
+    ap.add_argument("--figure_out", default=None, help="figure path; required with --figure_retrieval")
     args = ap.parse_args()
+    if args.figure_retrieval and not args.figure_out:
+        ap.error("--figure_out is required with --figure_retrieval")
+    if args.figure_out:
+        FIGURE_OUT = Path(args.figure_out)
+    if args.corpus_ids:
+        CORPUS = set(Path(args.corpus_ids).read_text(encoding="utf-8").split())
+        print(f"corpus restricted to {len(CORPUS)} works ({Path(args.corpus_ids).name}, sha256 "
+              f"{__import__('hashlib').sha256(Path(args.corpus_ids).read_bytes()).hexdigest()})")
+    if args.figure_retrieval:
+        FIGURE_RETRIEVAL.update({k: Path(v) for k, v in (kv.split("=", 1) for kv in args.figure_retrieval.split(","))})
     main()
     lexical_level()
     if args.figure:

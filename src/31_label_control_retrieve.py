@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """Label-removed prose control on mE5 (exact cosine).
 Builds five conditions from the same stage summaries used in the main analysis: C (flat), D and E (labeled stages),
-and D' and E' (the same stage texts with labels removed and joined as one paragraph). All 2,558 works are indexed
-with the same one-line fallback as the main pipeline; retrieval uses exact cosine over normalized mE5 embeddings."""
+and D' and E' (the same stage texts with labels removed and joined as one paragraph). Works whose giseungjeongyeol stage fields are empty
+are excluded from all five conditions; retrieval uses exact cosine over normalized mE5 embeddings. The lists are restricted to the
+analysis corpus by 47_retrieval_lists_2518.py --top3-only."""
 import json, datetime
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -26,6 +27,10 @@ def main():
     gs = load("data_giseungjeongyeol_tagged.csv", SE)
     fl = load("data_flat_tagged.csv", ["flat_summary"])
     docs = list(base.index)
+    # Exclude works whose giseungjeongyeol stage fields are empty (generation failed).
+    empty_e = {d for d in docs if d in gs.index and not any(str(gs.at[d, s]).strip() for s in SE)}
+    docs = [d for d in docs if d not in empty_e]
+    print("excluded (empty giseungjeongyeol stages):", len(empty_e), flush=True)
     fields = {k: [] for k in ["C", "D_lab", "D_prose", "E_lab", "E_prose"]}
     n_fb = {"D": 0, "E": 0, "C": 0}
     for d in docs:
@@ -68,10 +73,20 @@ def main():
         if o:
             oids = o["condition_results"]["D"]["top10_ids"][:3]
             ov.append(len(set(oids) & set(r["condition_results"]["D_lab"]["top10_ids"][:3])))
+    # sanity (reporting only): same comparison for C and E_lab against the original HNSW C and E top-3
+    ov_ce = {}
+    for cond_new, cond_orig in (("C", "C"), ("E_lab", "E")):
+        v = []
+        for r in results:
+            o = omap.get(r["query_id"])
+            if o:
+                v.append(len(set(o["condition_results"][cond_orig]["top10_ids"][:3]) & set(r["condition_results"][cond_new]["top10_ids"][:3])))
+        ov_ce[cond_new] = float(np.mean(v)) if v else None
+    print("sanity C vs orig C / E_lab vs orig E top-3 overlap:", ov_ce, flush=True)
     out = {"tag": "label_ablation_me5_exact", "model": "multilingual-e5-large", "n_docs": len(docs),
-           "n_queries": len(queries), "fallback": n_fb, "sanity_Dlab_vs_origD_top3_overlap_mean": float(np.mean(ov)) if ov else None,
+           "n_queries": len(queries), "fallback": n_fb, "n_excluded_empty_e": len(empty_e), "sanity_Dlab_vs_origD_top3_overlap_mean": float(np.mean(ov)) if ov else None, "sanity_C_vs_origC_top3_overlap_mean": ov_ce["C"], "sanity_Elab_vs_origE_top3_overlap_mean": ov_ce["E_lab"],
            "results": results}
-    (HERE / "retrieval_label_ablation_20260916.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    (HERE / "retrieval_label_ablation_20261011.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     print("sanity D_lab vs orig D top-3 overlap:", out["sanity_Dlab_vs_origD_top3_overlap_mean"], flush=True)
     print("wrote retrieval_label_ablation.json", flush=True)
 

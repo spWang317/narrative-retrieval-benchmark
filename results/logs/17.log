@@ -1,0 +1,25 @@
+========================================================================
+(1) D vs. E top-3 overlap (behavior-level schema distinctness)
+========================================================================
+solar  file results/retrieval_full_n91_pure_20261011_010640.json
+solar  n=91  mean top-3 overlap = 1.20/3  identical ranked lists = 2/91  zero overlap = 19/91
+e5     file results/retrieval_e5_n91_20261011_010640.json
+e5     n=91  mean top-3 overlap = 1.27/3  identical ranked lists = 1/91  zero overlap = 13/91
+bm25   file results/retrieval_bm25_n91_20261011_010640.json
+bm25   n=91  mean top-3 overlap = 0.81/3  identical ranked lists = 1/91  zero overlap = 38/91
+========================================================================
+(2) TOST equivalence tests on per-query E-D judge-score differences
+    (delta = margin_d x SD_diff; non-superiority = upper one-sided test)
+========================================================================
+solar  file results/judge_judge_full_n91_20261011_013825.json
+solar  n=91  mean E-D = +0.147  SD = 1.165  d = +0.126
+       TOST  |d|<0.2: p=0.2405  |d|<0.25: p=0.1197  |d|<0.3: p=0.0500   non-superiority(d<0.3): p=5.00e-02
+       full precision: TOST p |d|<0.2: 0.2405066093142208  |d|<0.25: 0.11965040817860843  |d|<0.3: 0.05004099368746077   non-superiority p 0.05004099368746077
+e5     file results/judge_judge_full_n91_e5_20261011_013943.json
+e5     n=91  mean E-D = -0.293  SD = 1.134  d = -0.258
+       TOST  |d|<0.2: p=0.7106  |d|<0.25: p=0.5319  |d|<0.3: p=0.3462   non-superiority(d<0.3): p=3.66e-07
+       full precision: TOST p |d|<0.2: 0.7106027339554433  |d|<0.25: 0.5318719103999425  |d|<0.3: 0.34623835657058377   non-superiority p 3.655866725238526e-07
+bm25   file results/judge_judge_full_n91_bm25_20261011_014012.json
+bm25   n=91  mean E-D = -0.011  SD = 1.534  d = -0.007
+       TOST  |d|<0.2: p=0.0346  |d|<0.25: p=0.0114  |d|<0.3: p=0.0032   non-superiority(d<0.3): p=2.15e-03
+       full precision: TOST p |d|<0.2: 0.03456504615244704  |d|<0.25: 0.011400113344107288  |d|<0.3: 0.0031850649469240544   non-superiority p 0.0021466346715933757

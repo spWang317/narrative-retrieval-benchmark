@@ -1,0 +1,9 @@
+{
+ "system": "bm25",
+ "source": "rebuilt from processed CSVs into bm25_index",
+ "k": 50,
+ "max_abs_delta": 0.0,
+ "n_scores": 4550,
+ "pass": true,
+ "stored_file": "results/retrieval_bm25_n91_20260429_175910.json"
+}

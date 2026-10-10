@@ -1,0 +1,29 @@
+raw collection rows: 2921
+=== analysis corpus: works 2518 | books 126 of 133 listed (7 listed books contribute no work)
+  char_count equals len(text) for 2518/2518 works (max |diff| 0)
+  length (len(text)) median 2740 | p5 902 | p95 5827 | max 7332 | within 7,500 chars 100.0%
+  sentences median 61 | p5 19 | p95 146
+  worldview {'일상': 2447, '환상': 71} | everyday 97.2%
+  translated (country recorded, not 한국) 232/2518 = 9.2% | country not recorded 7
+  one-line summary chars mean 19.9 max 44 | longer than 20: 40.5%
+  one-line summary longer than 20 chars: 1021/2518 = 40.5481%
+  narrative-type label empty: 18 | emotion empty: 0
+  mE5 condition A: characters inside the 512-token window median 878 (= 32.0% of the median length, 15.1% of p95)
+  stage text (sum of stage fields, labels excluded) over 2518 corpus works: Freytag 322.85 | giseungjeongyeol 275.70 | Freytag longer by 17.1%
+=== length-filtered collection: works 2558 | books 126 of 133 listed (7 listed books contribute no work)
+  char_count equals len(text) for 2558/2558 works (max |diff| 0)
+  length (len(text)) median 2732 | p5 898 | p95 5816 | max 7332 | within 7,500 chars 100.0%
+  sentences median 60 | p5 19 | p95 146
+  worldview {'일상': 2487, '환상': 71} | everyday 97.2%
+  translated (country recorded, not 한국) 233/2558 = 9.1% | country not recorded 7
+  one-line summary chars mean 19.9 max 44 | longer than 20: 40.4%
+  one-line summary longer than 20 chars: 1033/2558 = 40.3831%
+  narrative-type label empty: 19 | emotion empty: 0
+  mE5 condition A: characters inside the 512-token window median 878 (= 32.1% of the median length, 15.1% of p95)
+  stage text (sum of stage fields, labels excluded) over 2518 corpus works: Freytag 322.85 | giseungjeongyeol 275.70 | Freytag longer by 17.1%
+=== summarizer-replication subcorpus (retrieval_nonsolar_2518_20261010_235626.json): works 2510
+  Solar Pro 2: Freytag 322.97 | giseungjeongyeol 275.78 | Freytag longer by 17.1%
+  Qwen: Freytag 276.50 (n=2510) | giseungjeongyeol 225.43 (n=2510) | Freytag longer by 22.7%
+=== numbered pipeline scripts in src/: 51 (00_preprocess.py ... 50_report_numbers.py)
+=== reduction from the raw collection (2921 rows): length-filtered 2558 = -12.4%; analysis corpus 2518 = -13.8%
+=== narrative-type labels per work over the analysis corpus: re-extracted 1.895 | released 1.174
