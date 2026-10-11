@@ -285,6 +285,57 @@ def print_reranking_table(per_q_rer_all):
 # Main
 # ============================================================
 
+
+# ---- both-test significance printout (print only; the analysis above is unchanged) ----
+def _holm_adj(ps):
+    ps = [float(p) for p in ps]
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    adj, run = [0.0] * len(ps), 0.0
+    for k, i in enumerate(order):
+        run = max(run, ps[i] * (len(ps) - k))
+        adj[i] = min(run, 1.0)
+    return adj
+
+
+def _stars(p):
+    return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "-"
+
+
+def _both_line(label, d, p_t, p_w, h_t=None, h_w=None, zero=False):
+    s = f"  {label:<36} d={d:+.3f} p_t={p_t:.6f} p_w={p_w:.6f}"
+    if h_t is not None:
+        s += (f" holm_t={h_t:.6f} holm_w={h_w:.6f} dagger_both={'Y' if (h_t <= 0.05 and h_w <= 0.05) else 'N'}"
+              f" dagger_t_only={'Y' if h_t <= 0.05 else 'N'}")
+    s += f" stars={_stars(p_t)}"
+    if zero:
+        s += " [Wilcoxon not computable: all paired differences are zero; p_w set to 1]"
+    return s
+
+
+def _both_header(title, family):
+    return ([f"\n=== both-test significance: {title}", f"  family: {family}; dagger_both = Holm-adjusted p <= .05 under both the "
+             "paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)"])
+
+
+def print_both_test(title, per_query):
+    from scipy import stats as _st
+    pairs = list(combinations(CONDITIONS, 2))
+    res = {}
+    for c1, c2 in pairs:
+        r = paired_test(per_query, c1, c2)
+        common = [q for q in per_query if c1 in per_query[q] and c2 in per_query[q]]
+        zero = all(per_query[q][c1] == per_query[q][c2] for q in common)
+        res[(c1, c2)] = (r, zero)
+    h_t = dict(zip(pairs, _holm_adj([res[k][0]['p'] for k in pairs])))
+    h_w = dict(zip(pairs, _holm_adj([res[k][0]['p_wilcoxon'] for k in pairs])))
+    for line in _both_header(title, "Holm over the 10 pairwise condition contrasts (m=10)"):
+        print(line)
+    for c1, c2, desc in CONTRASTS:
+        k = (c1, c2) if (c1, c2) in res else (c2, c1)
+        r = paired_test(per_query, c1, c2)
+        print(_both_line(f"{c1}-{c2}", r['d'], r['p'], r['p_wilcoxon'], h_t[k], h_w[k], res[k][1]))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out_dir', default='results/')
@@ -363,6 +414,11 @@ def main():
             'per_system': summary,
         }, f, ensure_ascii=False, indent=2)
     print(f'\n[Save] {out_path}')
+    for sys_name in ['solar', 'e5', 'bm25']:
+        if per_q_rer_all.get(sys_name):
+            print_both_test(f"{sys_name} reranked judge score (reranking table)", per_q_rer_all[sys_name])
+        if per_q_orig_all.get(sys_name):
+            print_both_test(f"{sys_name} first-stage judge score (reranking table, original column)", per_q_orig_all[sys_name])
 
 
 if __name__ == '__main__':

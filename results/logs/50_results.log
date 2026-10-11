@@ -252,3 +252,165 @@ P@3 gate bm25: retrieval eval block vs tag-match rule of 42, mismatching cells 0
   d = 0.15: queries needed 350.76 -> 351
   d = 0.20: queries needed 198.15 -> 199
   n = 91: detectable d 0.2969
+
+=== both-test significance: full_text file, solar R1 (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.127 p_t=0.228125 p_w=0.259294 holm_t=0.686098 holm_w=0.777882 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.101 p_t=0.339706 p_w=0.391896 holm_t=0.686098 holm_w=0.783792 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=-0.025 p_t=0.814019 p_w=0.909231 holm_t=0.814019 holm_w=0.909231 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.679 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.634 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000002 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.223 p_t=0.036168 p_w=0.018152 holm_t=0.208501 holm_w=0.090761 dagger_both=N dagger_t_only=N stars=*
+
+=== both-test significance: full_text file, solar full_text (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.040 p_t=0.701802 p_w=0.537522 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.035 p_t=0.740062 p_w=0.848731 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=-0.003 p_t=0.980702 p_w=0.836128 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.118 p_t=0.263723 p_w=0.243687 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  C-A                                  d=+0.337 p_t=0.001837 p_w=0.003898 holm_t=0.017611 holm_w=0.036283 dagger_both=Y dagger_t_only=Y stars=**
+  C-B                                  d=+0.179 p_t=0.092057 p_w=0.121673 holm_t=0.552340 holm_w=0.810366 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: full_text file, e5 R1 (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.250 p_t=0.019022 p_w=0.007376 holm_t=0.038044 holm_w=0.014753 dagger_both=Y dagger_t_only=Y stars=*
+  E-C                                  d=+0.332 p_t=0.002086 p_w=0.002646 holm_t=0.006257 holm_w=0.007938 dagger_both=Y dagger_t_only=Y stars=**
+  D-C                                  d=+0.550 p_t=0.000001 p_w=0.000000 holm_t=0.000005 holm_w=0.000002 dagger_both=Y dagger_t_only=Y stars=***
+  B-A                                  d=+1.302 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.699 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.890 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+
+=== both-test significance: full_text file, e5 full_text (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.155 p_t=0.142318 p_w=0.399036 holm_t=0.798747 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.004 p_t=0.966006 p_w=0.920568 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.152 p_t=0.151231 p_w=0.242504 holm_t=0.798747 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.295 p_t=0.006021 p_w=0.012869 holm_t=0.042150 holm_w=0.090084 dagger_both=N dagger_t_only=Y stars=**
+  C-A                                  d=+0.357 p_t=0.000986 p_w=0.000539 holm_t=0.008870 holm_w=0.004851 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=+0.014 p_t=0.894121 p_w=0.649357 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: full_text file, bm25 R1 (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.010 p_t=0.920640 p_w=0.923078 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.047 p_t=0.657192 p_w=0.782625 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.063 p_t=0.550764 p_w=0.540655 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.342 p_t=0.001553 p_w=0.002952 holm_t=0.015527 holm_w=0.029521 dagger_both=Y dagger_t_only=Y stars=**
+  C-A                                  d=+0.130 p_t=0.216514 p_w=0.174279 holm_t=0.866055 holm_w=0.697115 dagger_both=N dagger_t_only=N stars=-
+  C-B                                  d=-0.232 p_t=0.029125 p_w=0.037116 holm_t=0.262128 holm_w=0.334040 dagger_both=N dagger_t_only=N stars=*
+
+=== both-test significance: full_text file, bm25 full_text (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.080 p_t=0.449671 p_w=0.371935 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.090 p_t=0.391514 p_w=0.398963 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.018 p_t=0.867278 p_w=0.844186 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=-0.085 p_t=0.417785 p_w=0.404051 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  C-A                                  d=+0.065 p_t=0.537038 p_w=0.414752 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  C-B                                  d=+0.172 p_t=0.104248 p_w=0.065817 holm_t=0.833982 holm_w=0.592357 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: qwen_tags file, solar R1 (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.127 p_t=0.228125 p_w=0.259294 holm_t=0.686098 holm_w=0.777882 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.101 p_t=0.339706 p_w=0.391896 holm_t=0.686098 holm_w=0.783792 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=-0.025 p_t=0.814019 p_w=0.909231 holm_t=0.814019 holm_w=0.909231 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.679 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.634 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000002 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.223 p_t=0.036168 p_w=0.018152 holm_t=0.208501 holm_w=0.090761 dagger_both=N dagger_t_only=N stars=*
+
+=== both-test significance: qwen_tags file, solar qwen_tags (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.019 p_t=0.853457 p_w=0.789493 holm_t=0.853457 holm_w=0.789493 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=-0.097 p_t=0.356861 p_w=0.375298 holm_t=0.798339 holm_w=0.750595 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=-0.117 p_t=0.266113 p_w=0.179330 holm_t=0.798339 holm_w=0.537989 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.611 p_t=0.000000 p_w=0.000000 holm_t=0.000001 holm_w=0.000004 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.565 p_t=0.000001 p_w=0.000003 holm_t=0.000005 holm_w=0.000029 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.195 p_t=0.066081 p_w=0.029875 holm_t=0.264324 holm_w=0.119501 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: qwen_tags file, e5 R1 (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.250 p_t=0.019022 p_w=0.007376 holm_t=0.038044 holm_w=0.014753 dagger_both=Y dagger_t_only=Y stars=*
+  E-C                                  d=+0.332 p_t=0.002086 p_w=0.002646 holm_t=0.006257 holm_w=0.007938 dagger_both=Y dagger_t_only=Y stars=**
+  D-C                                  d=+0.550 p_t=0.000001 p_w=0.000000 holm_t=0.000005 holm_w=0.000002 dagger_both=Y dagger_t_only=Y stars=***
+  B-A                                  d=+1.302 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.699 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.890 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+
+=== both-test significance: qwen_tags file, e5 qwen_tags (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.261 p_t=0.014567 p_w=0.015662 holm_t=0.058269 holm_w=0.062650 dagger_both=N dagger_t_only=N stars=*
+  E-C                                  d=+0.167 p_t=0.114143 p_w=0.094396 holm_t=0.228286 holm_w=0.188792 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.404 p_t=0.000221 p_w=0.000238 holm_t=0.001104 holm_w=0.001425 dagger_both=Y dagger_t_only=Y stars=***
+  B-A                                  d=+1.068 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.767 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.422 p_t=0.000118 p_w=0.000275 holm_t=0.000710 holm_w=0.001425 dagger_both=Y dagger_t_only=Y stars=***
+
+=== both-test significance: qwen_tags file, bm25 R1 (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.010 p_t=0.920640 p_w=0.923078 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.047 p_t=0.657192 p_w=0.782625 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.063 p_t=0.550764 p_w=0.540655 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.342 p_t=0.001553 p_w=0.002952 holm_t=0.015527 holm_w=0.029521 dagger_both=Y dagger_t_only=Y stars=**
+  C-A                                  d=+0.130 p_t=0.216514 p_w=0.174279 holm_t=0.866055 holm_w=0.697115 dagger_both=N dagger_t_only=N stars=-
+  C-B                                  d=-0.232 p_t=0.029125 p_w=0.037116 holm_t=0.262128 holm_w=0.334040 dagger_both=N dagger_t_only=N stars=*
+
+=== both-test significance: qwen_tags file, bm25 qwen_tags (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.105 p_t=0.319992 p_w=0.192380 holm_t=0.977980 holm_w=0.828539 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.058 p_t=0.579129 p_w=0.735495 holm_t=0.977980 holm_w=0.828539 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.161 p_t=0.129016 p_w=0.138090 holm_t=0.731212 holm_w=0.828539 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.328 p_t=0.002346 p_w=0.006545 holm_t=0.023460 holm_w=0.065447 dagger_both=N dagger_t_only=Y stars=**
+  C-A                                  d=+0.098 p_t=0.351689 p_w=0.317673 holm_t=0.977980 holm_w=0.828539 dagger_both=N dagger_t_only=N stars=-
+  C-B                                  d=-0.254 p_t=0.017254 p_w=0.017717 holm_t=0.155283 holm_w=0.159453 dagger_both=N dagger_t_only=N stars=*
+
+=== both-test significance: tags_only file, solar R1 (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.127 p_t=0.228125 p_w=0.259294 holm_t=0.686098 holm_w=0.777882 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.101 p_t=0.339706 p_w=0.391896 holm_t=0.686098 holm_w=0.783792 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=-0.025 p_t=0.814019 p_w=0.909231 holm_t=0.814019 holm_w=0.909231 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.679 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.634 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000002 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.223 p_t=0.036168 p_w=0.018152 holm_t=0.208501 holm_w=0.090761 dagger_both=N dagger_t_only=N stars=*
+
+=== both-test significance: tags_only file, solar tags_only (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.204 p_t=0.054214 p_w=0.057711 holm_t=0.325283 holm_w=0.346263 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.139 p_t=0.188885 p_w=0.331514 holm_t=0.849423 holm_w=0.994542 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=-0.043 p_t=0.681390 p_w=0.713090 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.373 p_t=0.000604 p_w=0.000445 holm_t=0.005437 holm_w=0.004448 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.341 p_t=0.001586 p_w=0.001495 holm_t=0.012685 holm_w=0.011958 dagger_both=Y dagger_t_only=Y stars=**
+  C-B                                  d=-0.126 p_t=0.231930 p_w=0.248424 holm_t=0.849423 holm_w=0.993695 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: tags_only file, e5 R1 (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.250 p_t=0.019022 p_w=0.007376 holm_t=0.038044 holm_w=0.014753 dagger_both=Y dagger_t_only=Y stars=*
+  E-C                                  d=+0.332 p_t=0.002086 p_w=0.002646 holm_t=0.006257 holm_w=0.007938 dagger_both=Y dagger_t_only=Y stars=**
+  D-C                                  d=+0.550 p_t=0.000001 p_w=0.000000 holm_t=0.000005 holm_w=0.000002 dagger_both=Y dagger_t_only=Y stars=***
+  B-A                                  d=+1.302 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.699 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.890 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+
+=== both-test significance: tags_only file, e5 tags_only (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.182 p_t=0.085296 p_w=0.145774 holm_t=0.229663 holm_w=0.434349 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.207 p_t=0.051280 p_w=0.093788 holm_t=0.205121 holm_w=0.375151 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.382 p_t=0.000452 p_w=0.000441 holm_t=0.002713 holm_w=0.002645 dagger_both=Y dagger_t_only=Y stars=***
+  B-A                                  d=+0.782 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.571 p_t=0.000000 p_w=0.000001 holm_t=0.000003 holm_w=0.000008 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.372 p_t=0.000616 p_w=0.001042 holm_t=0.003080 holm_w=0.005212 dagger_both=Y dagger_t_only=Y stars=***
+
+=== both-test significance: tags_only file, bm25 R1 (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.010 p_t=0.920640 p_w=0.923078 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.047 p_t=0.657192 p_w=0.782625 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.063 p_t=0.550764 p_w=0.540655 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.342 p_t=0.001553 p_w=0.002952 holm_t=0.015527 holm_w=0.029521 dagger_both=Y dagger_t_only=Y stars=**
+  C-A                                  d=+0.130 p_t=0.216514 p_w=0.174279 holm_t=0.866055 holm_w=0.697115 dagger_both=N dagger_t_only=N stars=-
+  C-B                                  d=-0.232 p_t=0.029125 p_w=0.037116 holm_t=0.262128 holm_w=0.334040 dagger_both=N dagger_t_only=N stars=*
+
+=== both-test significance: tags_only file, bm25 tags_only (pair-averaged d)
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.040 p_t=0.702876 p_w=0.870754 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.075 p_t=0.478176 p_w=0.719666 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.041 p_t=0.695022 p_w=0.896932 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.194 p_t=0.067562 p_w=0.092071 holm_t=0.675621 holm_w=0.920708 dagger_both=N dagger_t_only=N stars=-
+  C-A                                  d=+0.005 p_t=0.961125 p_w=0.876824 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  C-B                                  d=-0.185 p_t=0.080579 p_w=0.096153 holm_t=0.725213 holm_w=0.920708 dagger_both=N dagger_t_only=N stars=-

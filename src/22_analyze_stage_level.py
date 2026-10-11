@@ -58,6 +58,61 @@ def tag_match_p3(retrieval, meta):
     return {c: float(np.mean(v)) for c, v in out.items()}
 
 
+
+# ---- both-test significance printout (print only; the analysis above is unchanged) ----
+def _holm_adj(ps):
+    ps = [float(p) for p in ps]
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    adj, run = [0.0] * len(ps), 0.0
+    for k, i in enumerate(order):
+        run = max(run, ps[i] * (len(ps) - k))
+        adj[i] = min(run, 1.0)
+    return adj
+
+
+def _stars(p):
+    return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "-"
+
+
+def _both_line(label, d, p_t, p_w, h_t=None, h_w=None, zero=False):
+    s = f"  {label:<36} d={d:+.3f} p_t={p_t:.6f} p_w={p_w:.6f}"
+    if h_t is not None:
+        s += (f" holm_t={h_t:.6f} holm_w={h_w:.6f} dagger_both={'Y' if (h_t <= 0.05 and h_w <= 0.05) else 'N'}"
+              f" dagger_t_only={'Y' if h_t <= 0.05 else 'N'}")
+    s += f" stars={_stars(p_t)}"
+    if zero:
+        s += " [Wilcoxon not computable: all paired differences are zero; p_w set to 1]"
+    return s
+
+
+def _both_header(title, family):
+    return ([f"\n=== both-test significance: {title}", f"  family: {family}; dagger_both = Holm-adjusted p <= .05 under both the "
+             "paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)"])
+
+
+def print_both_test_stage(means, p3_per_query):
+    from scipy import stats as _st
+    for metric in ("judge score", "tag-match P@3"):
+        rows = []
+        for a, b in CONTRASTS:
+            if metric == "judge score":
+                qs = sorted(set(means[a]) & set(means[b]))
+                da = np.array([means[a][q] for q in qs]); db = np.array([means[b][q] for q in qs])
+            else:
+                da, db = p3_per_query(a), p3_per_query(b)
+            diff = da - db
+            zero = not np.any(diff != 0)
+            p_t = float(_st.ttest_rel(da, db).pvalue)
+            p_w = 1.0 if zero else float(_st.wilcoxon(diff).pvalue)
+            d = diff.mean() / diff.std(ddof=1) if diff.std(ddof=1) > 0 else 0.0
+            rows.append((f"{a} - {b}", d, p_t, p_w, zero))
+        h_t = _holm_adj([r[2] for r in rows]); h_w = _holm_adj([r[3] for r in rows])
+        for line in _both_header(f"stage-level {metric}", "Holm over the 6 pre-specified contrasts (m=6)"):
+            print(line)
+        for r, ht, hw in zip(rows, h_t, h_w):
+            print(_both_line(r[0], r[1], r[2], r[3], ht, hw, r[4]))
+
+
 def main():
     means = per_query_means(sorted((ROOT / "results").glob("judge_stagelevel_me5_*.json"))[-1])
     retrieval = json.loads(sorted((ROOT / "results").glob("retrieval_stagelevel_me5_*.json"))[-1].read_text())
@@ -142,6 +197,7 @@ def main():
     p_tost = max(stats.t.sf((mean + delta) / se, n - 1),
                  stats.t.cdf((mean - delta) / se, n - 1))
     print(f"\n=== TOST |d|<0.3 for {a} - {b}: d={mean/sd:+.3f}, p={p_tost:.4f}")
+    print_both_test_stage(means, p3_per_query)
 
 
 if __name__ == "__main__":

@@ -29,6 +29,59 @@ def paired(a, b, per):
     p = stats.ttest_rel(da, db).pvalue; pw = stats.wilcoxon(diff).pvalue if np.any(diff != 0) else 1.0
     return len(qs), diff.mean(), d, p, pw, boot_ci(diff)
 
+
+# ---- both-test significance printout (print only; the analysis above is unchanged) ----
+def _holm_adj(ps):
+    ps = [float(p) for p in ps]
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    adj, run = [0.0] * len(ps), 0.0
+    for k, i in enumerate(order):
+        run = max(run, ps[i] * (len(ps) - k))
+        adj[i] = min(run, 1.0)
+    return adj
+
+
+def _stars(p):
+    return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "-"
+
+
+def _both_line(label, d, p_t, p_w, h_t=None, h_w=None, zero=False):
+    s = f"  {label:<36} d={d:+.3f} p_t={p_t:.6f} p_w={p_w:.6f}"
+    if h_t is not None:
+        s += (f" holm_t={h_t:.6f} holm_w={h_w:.6f} dagger_both={'Y' if (h_t <= 0.05 and h_w <= 0.05) else 'N'}"
+              f" dagger_t_only={'Y' if h_t <= 0.05 else 'N'}")
+    s += f" stars={_stars(p_t)}"
+    if zero:
+        s += " [Wilcoxon not computable: all paired differences are zero; p_w set to 1]"
+    return s
+
+
+def _both_header(title, family):
+    return ([f"\n=== both-test significance: {title}", f"  family: {family}; dagger_both = Holm-adjusted p <= .05 under both the "
+             "paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)"])
+
+
+def print_both_test_label(per, p3):
+    for metric, src in (("judge", per), ("P@3", p3)):
+        if src is None:
+            continue
+        for title, fam, holm_on in (("pre-specified contrasts", CONTRASTS, True), ("sanity contrasts (uncorrected; no Holm family)", SANITY, False)):
+            rows = []
+            for a, b in fam:
+                qs = sorted(set(src[a]) & set(src[b]))
+                da = np.array([src[a][q] for q in qs]); db = np.array([src[b][q] for q in qs]); diff = da - db
+                zero = not np.any(diff != 0)
+                d = diff.mean() / diff.std(ddof=1) if diff.std(ddof=1) > 0 else 0.0
+                rows.append((f"{a}-{b}", d, float(stats.ttest_rel(da, db).pvalue), 1.0 if zero else float(stats.wilcoxon(diff).pvalue), zero))
+            fam_txt = "Holm over the 5 pre-specified contrasts (m=5)" if holm_on else "none (raw p only)"
+            for line in _both_header(f"label control {metric}, {title}", fam_txt):
+                print(line)
+            h_t = _holm_adj([r[2] for r in rows]) if holm_on else [None] * len(rows)
+            h_w = _holm_adj([r[3] for r in rows]) if holm_on else [None] * len(rows)
+            for r, ht, hw in zip(rows, h_t, h_w):
+                print(_both_line(r[0], r[1], r[2], r[3], ht, hw, r[4]))
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser()
@@ -72,6 +125,7 @@ def main():
             for (a, b), r, pa in zip(fam, rows, adj):
                 lines.append(f"  {a:8}-{b:8} n={r[0]} Δ={r[1]:+.3f} d={r[2]:+.3f} [{r[5][0]:+.2f},{r[5][1]:+.2f}] p_t={r[3]:.4f} " + (f"p_holm={pa:.4f} " if holm_on else "") + f"p_w={r[4]:.4f}")
     txt = "\n".join(lines); Path(io.out).write_text(txt, encoding="utf-8"); print(txt)
+    print_both_test_label(per, p3)
 
 if __name__ == "__main__":
     main()

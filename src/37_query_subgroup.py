@@ -64,3 +64,51 @@ for sysname in J:
                 full.append(f"{sysname:5} {metric:5} {cut:18} {a}-{bb} d={d:+.6f} p_t={p:.6f} p_w={pw:.6f}")
 lines += ["", "=== full precision (d, p_t, p_w)"] + full
 (REPO / "results" / f"{_a.out_prefix}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"); (REPO / "results" / f"{_a.out_prefix}.txt").write_text("\n".join(lines), encoding="utf-8"); print("\n".join(lines))
+
+
+# ---- both-test significance printout (print only; the analysis above is unchanged) ----
+def _holm_adj(ps):
+    ps = [float(p) for p in ps]
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    adj, run = [0.0] * len(ps), 0.0
+    for k, i in enumerate(order):
+        run = max(run, ps[i] * (len(ps) - k))
+        adj[i] = min(run, 1.0)
+    return adj
+
+
+def _stars(p):
+    return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "-"
+
+
+def _both_line(label, d, p_t, p_w, h_t=None, h_w=None, zero=False):
+    s = f"  {label:<36} d={d:+.3f} p_t={p_t:.6f} p_w={p_w:.6f}"
+    if h_t is not None:
+        s += (f" holm_t={h_t:.6f} holm_w={h_w:.6f} dagger_both={'Y' if (h_t <= 0.05 and h_w <= 0.05) else 'N'}"
+              f" dagger_t_only={'Y' if h_t <= 0.05 else 'N'}")
+    s += f" stars={_stars(p_t)}"
+    if zero:
+        s += " [Wilcoxon not computable: all paired differences are zero; p_w set to 1]"
+    return s
+
+
+def _both_header(title, family):
+    return ([f"\n=== both-test significance: {title}", f"  family: {family}; dagger_both = Holm-adjusted p <= .05 under both the "
+             "paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)"])
+
+
+# ---- both-test significance printout (print only) ----
+print("\n=== both-test significance: query subgroups")
+print("  family: none (descriptive; no multiplicity correction across subsets or contrasts), so no Holm-adjusted p and no dagger;"
+      " stars from the raw paired-t p (* <.05, ** <.01, *** <.001)")
+for sysname in J:
+    judge, p3 = per_query(sysname)
+    for metric, per in (("judge", judge), ("P@3", p3)):
+        for cut, ids in cuts.items():
+            for a, bb in (("E", "D"), ("D", "C"), ("E", "C")):
+                n, delta, d, p, pw = contrast(per, a, bb, ids)
+                ids2 = [q for q in ids if q in per[a] and q in per[bb]]
+                zero = all(per[a][q] == per[bb][q] for q in ids2)
+                s = (f"  {sysname:5} {metric:5} {cut:30} {a}-{bb} n={n:2d} d={d:+.3f} p_t={p:.6f} p_w={pw:.6f} "
+                     f"stars={'***' if p < 0.001 else '**' if p < 0.01 else '*' if p < 0.05 else '-'}")
+                print(s + (" [Wilcoxon not computable: all paired differences are zero; p_w set to 1]" if zero else ""))

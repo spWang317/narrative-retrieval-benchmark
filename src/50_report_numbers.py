@@ -179,6 +179,53 @@ def dagger_detail(js):
     return out
 
 
+
+# ---- both-test significance printout (print only; the analysis above is unchanged) ----
+def _holm_adj(ps):
+    ps = [float(p) for p in ps]
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    adj, run = [0.0] * len(ps), 0.0
+    for k, i in enumerate(order):
+        run = max(run, ps[i] * (len(ps) - k))
+        adj[i] = min(run, 1.0)
+    return adj
+
+
+def _stars(p):
+    return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "-"
+
+
+def _both_line(label, d, p_t, p_w, h_t=None, h_w=None, zero=False):
+    s = f"  {label:<36} d={d:+.3f} p_t={p_t:.6f} p_w={p_w:.6f}"
+    if h_t is not None:
+        s += (f" holm_t={h_t:.6f} holm_w={h_w:.6f} dagger_both={'Y' if (h_t <= 0.05 and h_w <= 0.05) else 'N'}"
+              f" dagger_t_only={'Y' if h_t <= 0.05 else 'N'}")
+    s += f" stars={_stars(p_t)}"
+    if zero:
+        s += " [Wilcoxon not computable: all paired differences are zero; p_w set to 1]"
+    return s
+
+
+def _both_header(title, family):
+    return ([f"\n=== both-test significance: {title}", f"  family: {family}; dagger_both = Holm-adjusted p <= .05 under both the "
+             "paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)"])
+
+
+def print_both_test_table1(new, path):
+    """Per rendering file (36 output): d, raw p_t / p_w, Holm p_t (36) / Holm p_w (m=10) and the both-test dagger for the
+    displayed contrasts of each column. Zero-difference cases are reported in the 36 log (p_w = 1 there)."""
+    for variant in sorted(new):
+        js = json.loads(path(new[variant]).read_text(encoding="utf-8"))
+        for s, block in js["systems"].items():
+            for col in [k for k in block if k not in ("universe", "common_pairs", "r1_only", "variant_only", "neither", "DiD")]:
+                ph_w = dict(zip(FAM10, holm([block[col][f"{a}-{b}"]["p_w"] for a, b in FAM10])))
+                for line in _both_header(f"{variant} file, {s} {col} (pair-averaged d)", "Holm over the 10 pairwise condition contrasts (m=10)"):
+                    print(line)
+                for a, b in SHOW:
+                    r = block[col][f"{a}-{b}"]
+                    print(_both_line(f"{a}-{b}", r["d"], r["p_t"], r["p_w"], r["p_holm10"], ph_w[(a, b)]))
+
+
 def results(args):
     kv = lambda arg: dict(x.split("=", 1) for x in arg.split(",")) if arg else {}
     path = lambda p: Path(p) if Path(p).is_absolute() else RES / p
@@ -266,6 +313,7 @@ def results(args):
     txt = "\n".join(lines)
     (RES / "report_numbers_2518_results.txt").write_text(txt + "\n", encoding="utf-8")
     print(txt)
+    print_both_test_table1(new, path)
 
 
 

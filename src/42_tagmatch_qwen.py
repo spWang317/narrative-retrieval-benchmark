@@ -68,6 +68,50 @@ def contrasts(per):
     for k, ph in zip(FAM10, holm([res[k]["p_t"] for k in FAM10])): res[k]["p_holm10"] = float(ph); res[k]["ci"] = [float(x) for x in boot_ci(res[k]["diff"])]
     return res, qs_all
 def fmt(r): return f"n={r['n']:2d} Δ={r['delta']:+.3f} d={r['d']:+.3f} [{r['ci'][0]:+.2f},{r['ci'][1]:+.2f}] p_t={r['p_t']:.4f} p_holm10={r['p_holm10']:.4f} p_w={r['p_w']:.4f}"
+
+# ---- both-test significance printout (print only; the analysis above is unchanged) ----
+def _holm_adj(ps):
+    ps = [float(p) for p in ps]
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    adj, run = [0.0] * len(ps), 0.0
+    for k, i in enumerate(order):
+        run = max(run, ps[i] * (len(ps) - k))
+        adj[i] = min(run, 1.0)
+    return adj
+
+
+def _stars(p):
+    return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "-"
+
+
+def _both_line(label, d, p_t, p_w, h_t=None, h_w=None, zero=False):
+    s = f"  {label:<36} d={d:+.3f} p_t={p_t:.6f} p_w={p_w:.6f}"
+    if h_t is not None:
+        s += (f" holm_t={h_t:.6f} holm_w={h_w:.6f} dagger_both={'Y' if (h_t <= 0.05 and h_w <= 0.05) else 'N'}"
+              f" dagger_t_only={'Y' if h_t <= 0.05 else 'N'}")
+    s += f" stars={_stars(p_t)}"
+    if zero:
+        s += " [Wilcoxon not computable: all paired differences are zero; p_w set to 1]"
+    return s
+
+
+def _both_header(title, family):
+    return ([f"\n=== both-test significance: {title}", f"  family: {family}; dagger_both = Holm-adjusted p <= .05 under both the "
+             "paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)"])
+
+
+def print_both_test_tagmatch(out, zero_flags):
+    for s, labs in out["p_at_3"].items():
+        for lab, block in labs.items():
+            ks = [f"{a}-{b}" for a, b in FAM10]
+            h_w = dict(zip(ks, _holm_adj([block["contrasts"][k]["p_w"] for k in ks])))
+            for line in _both_header(f"{s} tag-match P@3 under {lab} tags", "Holm over the 10 pairwise condition contrasts (m=10)"):
+                print(line)
+            for k in ks:
+                r = block["contrasts"][k]
+                print(_both_line(k, r["d"], r["p_t"], r["p_w"], r["p_holm10"], h_w[k], zero_flags.get((s, lab, k), False)))
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--tags", default=str(HERE / "qwen_tags_20260917.csv"))
     ap.add_argument("--retrieval", default=None, help="explicit retrieval files: solar=...,e5=...,bm25=... (names in results/)")
@@ -111,15 +155,18 @@ def main():
     out["flip"] = {"flips": flip, "total": tot, "rate": flip / tot, "solar_true": s_true, "qwen_true": q_true, "random_baseline_solar": s_true / tot, "random_baseline_qwen": q_true / tot}
     lines.append(f"tag-match flips over 91 queries x {len(all_ids)} works: {flip}/{tot} = {flip / tot:.3f} (solar-true {s_true}, qwen-true {q_true})")
     lines.append(f"random-tag baseline (expected P@3 of a random work): solar {s_true / tot:.3f} -> qwen {q_true / tot:.3f}")
+    _zero = {}
     for s in RET:
         ret = json.loads((HERE / RET[s]).read_text(encoding="utf-8"))
         for lab, tags in [("qwen", qwen), ("solar", solar)]:
             per = p_at_3(ret, tags, qs); res, qa = contrasts(per)
+            _zero.update({(s, lab, f"{x}-{y}"): not np.any(v["diff"] != 0) for (x, y), v in res.items()})
             means = {c: float(np.mean([per[c][q] for q in qa])) for c in "ABCDE"}
             out["p_at_3"].setdefault(s, {})[lab] = {"means": means, "contrasts": {f"{k[0]}-{k[1]}": {kk: vv for kk, vv in v.items() if kk != "diff"} for k, v in res.items()}}
             lines.append(f"\n=== {s} P@3 under {lab} tags (queries {len(qa)}): " + ", ".join(f"{c} {means[c]:.3f}" for c in "ABCDE"))
             lines += [f"  {x}-{y} " + fmt(res[(x, y)]) for x, y in SHOW]
     txt = "\n".join(lines); (HERE / f"{a.out_prefix}.txt").write_text(txt + "\n", encoding="utf-8")
     (HERE / f"{a.out_prefix}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"); print(txt)
+    print_both_test_tagmatch(out, _zero)
 if __name__ == "__main__":
     main()

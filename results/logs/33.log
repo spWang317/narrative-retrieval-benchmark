@@ -38,3 +38,31 @@ label ablation (mE5 exact cosine) — n_docs 2518, fallback {'D': 0, 'E': 0, 'C'
   D_lab   -C        n=91 Δ=+0.059 d=+0.248 [+0.05,+0.46] p_t=0.0201 p_w=0.0153
   E_lab   -C        n=91 Δ=+0.015 d=+0.060 [-0.14,+0.27] p_t=0.5666 p_w=0.4494
   E_lab   -D_lab    n=91 Δ=-0.044 d=-0.197 [-0.41,+0.00] p_t=0.0637 p_w=0.0725
+
+=== both-test significance: label control judge, pre-specified contrasts
+  family: Holm over the 5 pre-specified contrasts (m=5); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  D_lab-D_prose                        d=+0.333 p_t=0.002063 p_w=0.002824 holm_t=0.008251 holm_w=0.011295 dagger_both=Y dagger_t_only=Y stars=**
+  E_lab-E_prose                        d=-0.044 p_t=0.675477 p_w=0.543040 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D_prose-C                            d=+0.332 p_t=0.002101 p_w=0.003400 holm_t=0.008251 holm_w=0.011295 dagger_both=Y dagger_t_only=Y stars=**
+  E_prose-C                            d=+0.351 p_t=0.001204 p_w=0.000878 holm_t=0.006019 holm_w=0.004392 dagger_both=Y dagger_t_only=Y stars=**
+  E_prose-D_prose                      d=+0.043 p_t=0.682638 p_w=0.580623 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: label control judge, sanity contrasts (uncorrected; no Holm family)
+  family: none (raw p only); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  D_lab-C                              d=+0.553 p_t=0.000001 p_w=0.000000 stars=***
+  E_lab-C                              d=+0.304 p_t=0.004648 p_w=0.006000 stars=**
+  E_lab-D_lab                          d=-0.294 p_t=0.006193 p_w=0.000959 stars=**
+
+=== both-test significance: label control P@3, pre-specified contrasts
+  family: Holm over the 5 pre-specified contrasts (m=5); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  D_lab-D_prose                        d=+0.060 p_t=0.566575 p_w=0.673713 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E_lab-E_prose                        d=-0.086 p_t=0.414089 p_w=0.435194 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D_prose-C                            d=+0.183 p_t=0.085101 p_w=0.054992 holm_t=0.425503 holm_w=0.274962 dagger_both=N dagger_t_only=N stars=-
+  E_prose-C                            d=+0.130 p_t=0.218239 p_w=0.164806 holm_t=0.872957 holm_w=0.659225 dagger_both=N dagger_t_only=N stars=-
+  E_prose-D_prose                      d=-0.052 p_t=0.619748 p_w=0.471106 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: label control P@3, sanity contrasts (uncorrected; no Holm family)
+  family: none (raw p only); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  D_lab-C                              d=+0.248 p_t=0.020072 p_w=0.015325 stars=*
+  E_lab-C                              d=+0.060 p_t=0.566575 p_w=0.449388 stars=-
+  E_lab-D_lab                          d=-0.197 p_t=0.063738 p_w=0.072473 stars=-

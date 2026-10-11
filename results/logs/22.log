@@ -60,3 +60,21 @@
   E_stage@max - C_chunk4@max                   n=91  Δ=+0.158  d=+0.097  p_t=0.3567  p_holm=1.0000  p_wilcoxon=0.3734
 
 === TOST |d|<0.3 for E_stage@max - D_merged4@max: d=+0.073, p=0.0166
+
+=== both-test significance: stage-level judge score
+  family: Holm over the 6 pre-specified contrasts (m=6); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E_stage@max - D_merged4@max          d=+0.073 p_t=0.486026 p_w=0.438128 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E_stage@max - D_stage@max            d=-0.044 p_t=0.676315 p_w=0.875604 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D_stage@max - D_noprefix@max         d=-0.177 p_t=0.095655 p_w=0.107393 holm_t=0.478273 holm_w=0.536964 dagger_both=N dagger_t_only=N stars=-
+  E_stage@max - E_noprefix@max         d=-0.171 p_t=0.105702 p_w=0.142230 holm_t=0.478273 holm_w=0.568922 dagger_both=N dagger_t_only=N stars=-
+  D_stage@max - C_chunk5@max           d=+0.259 p_t=0.015218 p_w=0.010052 holm_t=0.091310 holm_w=0.060312 dagger_both=N dagger_t_only=N stars=*
+  E_stage@max - C_chunk4@max           d=+0.097 p_t=0.356703 p_w=0.373392 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: stage-level tag-match P@3
+  family: Holm over the 6 pre-specified contrasts (m=6); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E_stage@max - D_merged4@max          d=+0.246 p_t=0.020933 p_w=0.017378 holm_t=0.125598 holm_w=0.104269 dagger_both=N dagger_t_only=N stars=*
+  E_stage@max - D_stage@max            d=+0.229 p_t=0.031728 p_w=0.022599 holm_t=0.158641 holm_w=0.112993 dagger_both=N dagger_t_only=N stars=*
+  D_stage@max - D_noprefix@max         d=-0.201 p_t=0.058931 p_w=0.055314 holm_t=0.235724 holm_w=0.221255 dagger_both=N dagger_t_only=N stars=-
+  E_stage@max - E_noprefix@max         d=+0.079 p_t=0.450743 p_w=0.351838 holm_t=1.000000 holm_w=0.868911 dagger_both=N dagger_t_only=N stars=-
+  D_stage@max - C_chunk5@max           d=-0.099 p_t=0.348049 p_w=0.289637 holm_t=1.000000 holm_w=0.868911 dagger_both=N dagger_t_only=N stars=-
+  E_stage@max - C_chunk4@max           d=+0.047 p_t=0.657216 p_w=0.755952 holm_t=1.000000 holm_w=0.868911 dagger_both=N dagger_t_only=N stars=-

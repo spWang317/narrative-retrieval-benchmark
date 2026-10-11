@@ -73,3 +73,84 @@ condition means R1 -> variant (queries with all five conditions): A: 4.37->5.39,
   B-A DiD=-0.838 d=-0.451 p=0.0000 p_holm6=0.0002 | SD ratio 1.36
   C-A DiD=-0.079 d=-0.043 p=0.6796 p_holm6=1.0000 | SD ratio 1.27
   C-B DiD=+0.758 d=+0.468 p=0.0000 p_holm6=0.0001 | SD ratio 1.15
+
+=== both-test significance: solar R1 (summary card) judge score, pair-averaged d
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.127 p_t=0.228125 p_w=0.259294 holm_t=0.686098 holm_w=0.777882 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.101 p_t=0.339706 p_w=0.391896 holm_t=0.686098 holm_w=0.783792 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=-0.025 p_t=0.814019 p_w=0.909231 holm_t=0.814019 holm_w=0.909231 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.679 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.634 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000002 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.223 p_t=0.036168 p_w=0.018152 holm_t=0.208501 holm_w=0.090761 dagger_both=N dagger_t_only=N stars=*
+
+=== both-test significance: solar full_text judge score, pair-averaged d
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.040 p_t=0.701802 p_w=0.537522 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.035 p_t=0.740062 p_w=0.848731 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=-0.003 p_t=0.980702 p_w=0.836128 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.118 p_t=0.263723 p_w=0.243687 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  C-A                                  d=+0.337 p_t=0.001837 p_w=0.003898 holm_t=0.017611 holm_w=0.036283 dagger_both=Y dagger_t_only=Y stars=**
+  C-B                                  d=+0.179 p_t=0.092057 p_w=0.121673 holm_t=0.552340 holm_w=0.810366 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: solar attenuation (difference-in-differences, full_text minus R1)
+  family: Holm over the 6 displayed contrasts (m=6). The table's test is the one-sample t; the Wilcoxon signed-rank test on the same per-query differences is printed for the both-test rule; dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D DiD                              d=-0.064 p_t=0.542224 p_w=0.584831 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C DiD                              d=-0.054 p_t=0.610816 p_w=0.365149 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C DiD                              d=+0.018 p_t=0.865371 p_w=0.752299 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A DiD                              d=-0.578 p_t=0.000000 p_w=0.000002 holm_t=0.000002 holm_w=0.000012 dagger_both=Y dagger_t_only=Y stars=***
+  C-A DiD                              d=-0.216 p_t=0.042513 p_w=0.054597 holm_t=0.170053 holm_w=0.218390 dagger_both=N dagger_t_only=N stars=*
+  C-B DiD                              d=+0.446 p_t=0.000051 p_w=0.000226 holm_t=0.000254 holm_w=0.001130 dagger_both=Y dagger_t_only=Y stars=***
+
+=== both-test significance: e5 R1 (summary card) judge score, pair-averaged d
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.250 p_t=0.019022 p_w=0.007376 holm_t=0.038044 holm_w=0.014753 dagger_both=Y dagger_t_only=Y stars=*
+  E-C                                  d=+0.332 p_t=0.002086 p_w=0.002646 holm_t=0.006257 holm_w=0.007938 dagger_both=Y dagger_t_only=Y stars=**
+  D-C                                  d=+0.550 p_t=0.000001 p_w=0.000000 holm_t=0.000005 holm_w=0.000002 dagger_both=Y dagger_t_only=Y stars=***
+  B-A                                  d=+1.302 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A                                  d=+0.699 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=-0.890 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+
+=== both-test significance: e5 full_text judge score, pair-averaged d
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.155 p_t=0.142318 p_w=0.399036 holm_t=0.798747 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.004 p_t=0.966006 p_w=0.920568 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.152 p_t=0.151231 p_w=0.242504 holm_t=0.798747 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.295 p_t=0.006021 p_w=0.012869 holm_t=0.042150 holm_w=0.090084 dagger_both=N dagger_t_only=Y stars=**
+  C-A                                  d=+0.357 p_t=0.000986 p_w=0.000539 holm_t=0.008870 holm_w=0.004851 dagger_both=Y dagger_t_only=Y stars=***
+  C-B                                  d=+0.014 p_t=0.894121 p_w=0.649357 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: e5 attenuation (difference-in-differences, full_text minus R1)
+  family: Holm over the 6 displayed contrasts (m=6). The table's test is the one-sample t; the Wilcoxon signed-rank test on the same per-query differences is printed for the both-test rule; dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D DiD                              d=+0.034 p_t=0.743990 p_w=0.254295 holm_t=0.743990 holm_w=0.254295 dagger_both=N dagger_t_only=N stars=-
+  E-C DiD                              d=-0.267 p_t=0.012590 p_w=0.010406 holm_t=0.037769 holm_w=0.031218 dagger_both=Y dagger_t_only=Y stars=*
+  D-C DiD                              d=-0.334 p_t=0.002001 p_w=0.004785 holm_t=0.008004 holm_w=0.019141 dagger_both=Y dagger_t_only=Y stars=**
+  B-A DiD                              d=-0.779 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+  C-A DiD                              d=-0.210 p_t=0.047877 p_w=0.062267 holm_t=0.095753 holm_w=0.124535 dagger_both=N dagger_t_only=N stars=*
+  C-B DiD                              d=+0.718 p_t=0.000000 p_w=0.000000 holm_t=0.000000 holm_w=0.000000 dagger_both=Y dagger_t_only=Y stars=***
+
+=== both-test significance: bm25 R1 (summary card) judge score, pair-averaged d
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=-0.010 p_t=0.920640 p_w=0.923078 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.047 p_t=0.657192 p_w=0.782625 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.063 p_t=0.550764 p_w=0.540655 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=+0.342 p_t=0.001553 p_w=0.002952 holm_t=0.015527 holm_w=0.029521 dagger_both=Y dagger_t_only=Y stars=**
+  C-A                                  d=+0.130 p_t=0.216514 p_w=0.174279 holm_t=0.866055 holm_w=0.697115 dagger_both=N dagger_t_only=N stars=-
+  C-B                                  d=-0.232 p_t=0.029125 p_w=0.037116 holm_t=0.262128 holm_w=0.334040 dagger_both=N dagger_t_only=N stars=*
+
+=== both-test significance: bm25 full_text judge score, pair-averaged d
+  family: Holm over the 10 pairwise condition contrasts (m=10); dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D                                  d=+0.080 p_t=0.449671 p_w=0.371935 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C                                  d=+0.090 p_t=0.391514 p_w=0.398963 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C                                  d=+0.018 p_t=0.867278 p_w=0.844186 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A                                  d=-0.085 p_t=0.417785 p_w=0.404051 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  C-A                                  d=+0.065 p_t=0.537038 p_w=0.414752 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  C-B                                  d=+0.172 p_t=0.104248 p_w=0.065817 holm_t=0.833982 holm_w=0.592357 dagger_both=N dagger_t_only=N stars=-
+
+=== both-test significance: bm25 attenuation (difference-in-differences, full_text minus R1)
+  family: Holm over the 6 displayed contrasts (m=6). The table's test is the one-sample t; the Wilcoxon signed-rank test on the same per-query differences is printed for the both-test rule; dagger_both = Holm-adjusted p <= .05 under both the paired t and the Wilcoxon signed-rank test; stars from the raw paired-t p (* <.05, ** <.01, *** <.001)
+  E-D DiD                              d=+0.101 p_t=0.338394 p_w=0.395854 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  E-C DiD                              d=+0.058 p_t=0.584193 p_w=0.973309 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  D-C DiD                              d=-0.035 p_t=0.736812 p_w=0.963926 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  B-A DiD                              d=-0.451 p_t=0.000043 p_w=0.000046 holm_t=0.000214 holm_w=0.000229 dagger_both=Y dagger_t_only=Y stars=***
+  C-A DiD                              d=-0.043 p_t=0.679598 p_w=0.806114 holm_t=1.000000 holm_w=1.000000 dagger_both=N dagger_t_only=N stars=-
+  C-B DiD                              d=+0.468 p_t=0.000023 p_w=0.000025 holm_t=0.000141 holm_w=0.000148 dagger_both=Y dagger_t_only=Y stars=***
