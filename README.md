@@ -1,6 +1,6 @@
 # Flash Fiction Retrieval: Plot Structure Study
 
-This repository contains the code, data, and benchmark for our ARR submission on whether explicit plot structure annotations (Freytag's 5-act and Giseungjeongyeol's 4-part) improve neural retrieval for Korean flash fiction.
+This repository contains the code, data, and benchmark for a study of whether explicit plot structure annotations (Freytag's 5-act and Giseungjeongyeol's 4-part) improve neural retrieval for Korean flash fiction.
 
 ## Corpus
 
@@ -390,4 +390,4 @@ Released under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). 
 
 ## Citation
 
-[Anonymous submission — citation to be added upon acceptance]
+Citation to be added.
